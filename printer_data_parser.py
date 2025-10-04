@@ -4,12 +4,20 @@ import requests
 import os
 import time
 from dotenv import load_dotenv
+from telegram import Update, KeyboardButton, ReplyKeyboardMarkup
+from telegram.ext import Application, CommandHandler, MessageHandler, ContextTypes, filters
+import threading
 
 load_dotenv()
 
 PRINTER_IP = os.getenv("PRINTER_IP")
+BOT_TOKEN = os.getenv("BOT_TOKEN")
+ALLOWED_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
+
 if not PRINTER_IP:
     raise ValueError("Printer_IP не задан")
+if not BOT_TOKEN:
+    raise ValueError("TELEGRAM_BOT_TOKEN не задан в .env")
 
 def get_printer_data(endpoint):
     url = f"http://{PRINTER_IP}/printer/objects/query?{endpoint}"
@@ -51,40 +59,96 @@ def format_time(seconds):
     s = int(seconds % 60)
     return f"{h:02d}:{m:02d}:{s:02d}"
 
-if __name__ == "__main__":
+def get_printer_status_text():
+    try:
+        ps = get_print_stats()
+        ds = get_display_status()
+        idle = get_idle_timeout()
+        ex = get_extruder()
+        hb = get_heater_bed()
+
+        state = ps.get("state", "unknown")
+        filename = ps.get("filename", "-")
+        printing_time = idle.get("printing_time", 0)
+        progress = ds.get("progress", 0) * 100
+        message = ds.get("message", "")
+
+        extruder_temp = ex.get("temperature", 0)
+        extruder_target = ex.get("target", 0)
+        bed_temp = hb.get("temperature", 0)
+        bed_target = hb.get("target", 0)
+
+        text = "Printer Monitor\n" + "="*40 + "\n"
+        text += f"Файл:          {filename}\n"
+        text += f"Статус:        {state}\n"
+        text += f"Прогресс:      {progress:.1f}%\n"
+        text += f"Время печати:  {format_time(printing_time)}\n"
+        text += f"Экструдер:     {extruder_temp:.1f}/{extruder_target:.1f} °C\n"
+        text += f"Стол:          {bed_temp:.1f}/{bed_target:.1f} °C\n"
+        if message:
+            text += f"Сообщение:     {message}\n"
+        text += "="*40
+        return text
+    except Exception as e:
+        return f"Ошибка получения данных: {e}"
+
+async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    keyboard = [[KeyboardButton("Статус принтера")]]
+    reply_markup = ReplyKeyboardMarkup(keyboard, resize_keyboard=True, one_time_keyboard=False)
+    await update.message.reply_text("Привет! Нажми кнопку, чтобы получить статус принтера.",
+                                        reply_markup=reply_markup)
+
+async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    user_id = str(update.effective_user.id)
+    print(f"DEBUG: Chat ID = {update.effective_chat.id}")
+    print(f"DEBUG: User ID = {update.effective_user.id}")
+    print(f"DEBUG: Message = '{update.message.text}'")
+    allowed_id = ALLOWED_CHAT_ID
+
+    if allowed_id and user_id != allowed_id:
+        await update.message.reply_text("У вас нет доступа к этому боту.")
+        return
+
+    text = update.message.text.strip()
+    if text == "Статус принтера":
+        status_text = get_printer_status_text()
+        await update.message.reply_text(f"<pre>{status_text}</pre>", parse_mode="HTML")
+    else:
+        await update.message.reply_text("Неизвестная команда. Нажмите кнопку для получения статуса.")
+
+def run_telegram_bot():
+    if not BOT_TOKEN:
+        print("TELEGRAM_BOT_TOKEN не задан — бот не запущен.")
+        return
+
+    # Это уже ВНЕ if — теперь бот запустится, если токен есть
+    application = Application.builder().token(BOT_TOKEN).build()
+    application.add_handler(CommandHandler("start", start))
+    application.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
+
+    print("✅ Telegram-бот успешно запущен (опрос сообщений...)")
+    application.run_polling()
+
+    # === Консольный мониторинг ===
+
+def clear_console():
+    os.system("cls" if os.name == "nt" else "clear")
+
+def console_monitor():
     while True:
         try:
-            ps = get_print_stats()
-            ds = get_display_status()
-            idle = get_idle_timeout()
-            ex = get_extruder()
-            hb = get_heater_bed()
-
-            state = ps.get("state", "unknown")
-            filename = ps.get("filename", "-")
-            printing_time = idle.get("printing_time", 0)
-            progress = ds.get("progress", 0) * 100
-            message = ds.get("message", "")
-
-            extruder_temp = ex.get("temperature", 0)
-            extruder_target = ex.get("target", 0)
-            bed_temp = hb.get("temperature", 0)
-            bed_target = hb.get("target", 0)
-
+            status_text = get_printer_status_text()
             clear_console()
-            print("K1 Printer Monitor")
-            print("="*40)
-            print(f"Файл:          {filename}")
-            print(f"Статус:        {state}")
-            print(f"Прогресс:      {progress:.1f}%")
-            print(f"Время печати:   {format_time(printing_time)}")
-            print(f"Экструдер:     {extruder_temp:.1f}/{extruder_target:.1f} °C")
-            print(f"Стол:          {bed_temp:.1f}/{bed_target:.1f} °C")
-            if message:
-                print(f"Сообщение:     {message}")
-            print("="*40)
-
+            print(status_text)
         except Exception as e:
+            clear_console()
             print(f"Ошибка: {e}")
-
         time.sleep(2)
+
+if __name__ == "__main__":
+    # Запускаем Telegram-бота в фоновом потоке
+    bot_thread = threading.Thread(target=run_telegram_bot, daemon=True)
+    bot_thread.start()
+
+    # Запускаем консольный мониторинг в основном потоке
+    console_monitor()
