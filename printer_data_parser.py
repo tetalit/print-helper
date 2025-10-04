@@ -1,35 +1,48 @@
+from http.client import responses
+
 import requests
 import os
 import time
+from dotenv import load_dotenv
 
-PRINTER_IP = "192.168.0.142"
+load_dotenv()
+
+PRINTER_IP = os.getenv("PRINTER_IP")
+if not PRINTER_IP:
+    raise ValueError("Printer_IP не задан")
+
+def get_printer_data(endpoint):
+    url = f"http://{PRINTER_IP}/printer/objects/query?{endpoint}"
+    try:
+        response = requests.get(url, timeout=5)
+        response.raise_for_status()
+        return response.json()
+    except requests.exceptions.RequestException as e:
+        raise ConnectionError(f"Ошибка подключения к принтеру ({url}): {e}")
+    except ValueError as e:
+        raise ValueError(f"Некорректный JSON от принтера ({url}): {e}")
 
 def clear_console():
     os.system("cls" if os.name == "nt" else "clear")
 
 def get_print_stats():
-    url = f"http://{PRINTER_IP}/printer/objects/query?print_stats"
-    data = requests.get(url, timeout=5).json()
+    data = get_printer_data("print_stats")
     return data["result"]["status"]["print_stats"]
 
 def get_display_status():
-    url = f"http://{PRINTER_IP}/printer/objects/query?display_status"
-    data = requests.get(url, timeout=5).json()
+    data = get_printer_data("display_status")
     return data["result"]["status"]["display_status"]
 
 def get_idle_timeout():
-    url = f"http://{PRINTER_IP}/printer/objects/query?idle_timeout"
-    data = requests.get(url, timeout=5).json()
+    data = get_printer_data("idle_timeout")
     return data["result"]["status"]["idle_timeout"]
 
 def get_extruder():
-    url = f"http://{PRINTER_IP}/printer/objects/query?extruder"
-    data = requests.get(url, timeout=5).json()
+    data = get_printer_data("extruder")
     return data["result"]["status"]["extruder"]
 
 def get_heater_bed():
-    url = f"http://{PRINTER_IP}/printer/objects/query?heater_bed"
-    data = requests.get(url, timeout=5).json()
+    data = get_printer_data("heater_bed")
     return data["result"]["status"]["heater_bed"]
 
 def format_time(seconds):
