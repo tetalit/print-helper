@@ -2,6 +2,8 @@ import os
 import requests
 from dotenv import load_dotenv
 
+load_dotenv()
+
 PRINTER_IP = os.getenv("PRINTER_IP")
 
 def send_gcode(command: str):
@@ -28,6 +30,8 @@ def toggle_led():
         current_value = r["result"]["status"]["output_pin LED"]["value"]
         new_value = 0 if current_value == 1 else 1
         send_gcode(f"SET_PIN PIN=LED VALUE={new_value}")
+        state = "ВКЛ" if new_value == 1 else "ВЫКЛ"
+        print(f"Подсветка: {state}")
         return new_value
     except Exception as e:
         print(f"Ошибка переключения LED: {e}")

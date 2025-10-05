@@ -65,6 +65,41 @@ def format_time(seconds):
     s = int(seconds % 60)
     return f"{h:02d}:{m:02d}:{s:02d}"
 
+def printer_watcher():
+    bot = Bot(token=BOT_TOKEN)
+    last_state = None
+
+    while True:
+        try:
+            ps = get_print_stats()
+            state = ps.get("state", "unknown")
+
+            # если состояние изменилось — реагируем
+            if state != last_state:
+                if state == "printing":
+                    filename = ps.get("filename", "неизвестный файл")
+                    msg = f"Началась печать: <b>{filename}</b>"
+                    print(f"[Telegram] {msg}")
+                    bot.send_message(chat_id=ALLOWED_CHAT_ID, text=msg, parse_mode="HTML")
+
+                elif state == "complete":
+                    msg = "Печать завершена"
+                    print(f"[Telegram] {msg}")
+                    bot.send_message(chat_id=ALLOWED_CHAT_ID, text=msg)
+
+                elif state == "error":
+                    msg = "Ошибка печати"
+                    print(f"[Telegram] {msg}")
+                    bot.send_message(chat_id=ALLOWED_CHAT_ID, text=msg)
+
+                last_state = state
+
+        except Exception as e:
+            print(f"[Watcher] Ошибка: {e}")
+
+        time.sleep(2)
+
+
 def get_printer_status_text():
     try:
         ps = get_print_stats()
@@ -137,10 +172,10 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
         send_gcode("CANCEL_PRINT")
         await update.message.reply_text("Печать отменена.")
 
-    elif text == "💡 Вкл/Выкл подсветку стола":
+    elif text == "Вкл/Выкл подсветку стола":
         state = toggle_led()
         if state is not None:
-            text = "💡 Подсветка включена." if state == 1 else "Подсветка выключена."
+            text = "Подсветка включена." if state == 1 else "Подсветка выключена."
             await update.message.reply_text(text)
         else:
             await update.message.reply_text("Ошибка управления подсветкой.")
