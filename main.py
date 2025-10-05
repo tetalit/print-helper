@@ -4,8 +4,14 @@ import requests
 import os
 import time
 from dotenv import load_dotenv
-from telegram import Update, KeyboardButton, ReplyKeyboardMarkup
+from telegram import (
+    Update,
+    KeyboardButton,
+    ReplyKeyboardMarkup,
+    Bot
+)
 from telegram.ext import Application, CommandHandler, MessageHandler, ContextTypes, filters
+from printer_control import send_gcode, toggle_led
 import threading
 
 load_dotenv()
@@ -93,16 +99,20 @@ def get_printer_status_text():
         return f"Ошибка получения данных: {e}"
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    keyboard = [[KeyboardButton("Статус принтера")]]
-    reply_markup = ReplyKeyboardMarkup(keyboard, resize_keyboard=True, one_time_keyboard=False)
-    await update.message.reply_text("Привет! Нажми кнопку, чтобы получить статус принтера.",
-                                        reply_markup=reply_markup)
+    keyboard = [
+        [KeyboardButton("Статус принтера")],
+        [KeyboardButton("Пауза"), KeyboardButton("Продолжить")],
+        [KeyboardButton("Прекратить печать")],
+        [KeyboardButton("Вкл/Выкл подсветку стола")]
+    ]
+    reply_markup = ReplyKeyboardMarkup(keyboard, resize_keyboard=True)
+    await update.message.reply_text(
+        "Бот запущен",
+        reply_markup=reply_markup
+    )
 
 async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
     user_id = str(update.effective_user.id)
-    print(f"DEBUG: Chat ID = {update.effective_chat.id}")
-    print(f"DEBUG: User ID = {update.effective_user.id}")
-    print(f"DEBUG: Message = '{update.message.text}'")
     allowed_id = ALLOWED_CHAT_ID
 
     if allowed_id and user_id != allowed_id:
@@ -110,11 +120,34 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
 
     text = update.message.text.strip()
+
     if text == "Статус принтера":
         status_text = get_printer_status_text()
         await update.message.reply_text(f"<pre>{status_text}</pre>", parse_mode="HTML")
+
+    elif text == "Пауза":
+        send_gcode("PAUSE")
+        await update.message.reply_text("Печать приостановлена.")
+
+    elif text == "Продолжить":
+        send_gcode("RESUME")
+        await update.message.reply_text("Печать возобновлена.")
+
+    elif text == "Прекратить печать":
+        send_gcode("CANCEL_PRINT")
+        await update.message.reply_text("Печать отменена.")
+
+    elif text == "💡 Вкл/Выкл подсветку стола":
+        state = toggle_led()
+        if state is not None:
+            text = "💡 Подсветка включена." if state == 1 else "Подсветка выключена."
+            await update.message.reply_text(text)
+        else:
+            await update.message.reply_text("Ошибка управления подсветкой.")
+
     else:
-        await update.message.reply_text("Неизвестная команда. Нажмите кнопку для получения статуса.")
+        await update.message.reply_text("Неизвестная команда. Нажми кнопку меню.")
+
 
 def run_telegram_bot():
     if not BOT_TOKEN:
