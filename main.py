@@ -24,6 +24,8 @@ if not PRINTER_IP:
     raise ValueError("Printer_IP не задан")
 if not BOT_TOKEN:
     raise ValueError("TELEGRAM_BOT_TOKEN не задан в .env")
+if not ALLOWED_CHAT_ID:
+    raise ValueError("CHAT_ID не задан")
 
 def get_printer_data(endpoint):
     url = f"http://{PRINTER_IP}/printer/objects/query?{endpoint}"
@@ -68,31 +70,37 @@ def format_time(seconds):
 def printer_watcher():
     bot = Bot(token=BOT_TOKEN)
     last_state = None
+    last_filename = None
 
     while True:
         try:
             ps = get_print_stats()
             state = ps.get("state", "unknown")
+            filename = ps.get("filename", "")
 
-            # если состояние изменилось — реагируем
-            if state != last_state:
-                if state == "printing":
-                    filename = ps.get("filename", "неизвестный файл")
-                    msg = f"Началась печать: <b>{filename}</b>"
-                    print(f"[Telegram] {msg}")
+            # Начало печати
+            if state == "printing" and (last_state != "printing" or last_filename != filename):
+                msg = f"🖨️ Началась печать: <b>{filename}</b>"
+                print(f"[Telegram] {msg}")
+                if ALLOWED_CHAT_ID:
                     bot.send_message(chat_id=ALLOWED_CHAT_ID, text=msg, parse_mode="HTML")
 
-                elif state == "complete":
-                    msg = "Печать завершена"
-                    print(f"[Telegram] {msg}")
+            # Завершение печати
+            elif state == "complete" and last_state == "printing":
+                msg = "✅ Печать успешно завершена!"
+                print(f"[Telegram] {msg}")
+                if ALLOWED_CHAT_ID:
                     bot.send_message(chat_id=ALLOWED_CHAT_ID, text=msg)
 
-                elif state == "error":
-                    msg = "Ошибка печати"
-                    print(f"[Telegram] {msg}")
+            # Ошибка
+            elif state == "error" and last_state == "printing":
+                msg = "⚠️ Ошибка во время печати!"
+                print(f"[Telegram] {msg}")
+                if ALLOWED_CHAT_ID:
                     bot.send_message(chat_id=ALLOWED_CHAT_ID, text=msg)
 
-                last_state = state
+            last_state = state
+            last_filename = filename
 
         except Exception as e:
             print(f"[Watcher] Ошибка: {e}")
@@ -189,7 +197,6 @@ def run_telegram_bot():
         print("TELEGRAM_BOT_TOKEN не задан — бот не запущен.")
         return
 
-    # Это уже ВНЕ if — теперь бот запустится, если токен есть
     application = Application.builder().token(BOT_TOKEN).build()
     application.add_handler(CommandHandler("start", start))
     application.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
@@ -197,7 +204,6 @@ def run_telegram_bot():
     print("✅ Telegram-бот успешно запущен (опрос сообщений...)")
     application.run_polling()
 
-    # === Консольный мониторинг ===
 
 def clear_console():
     os.system("cls" if os.name == "nt" else "clear")
@@ -214,9 +220,10 @@ def console_monitor():
         time.sleep(2)
 
 if __name__ == "__main__":
-    # Запускаем Telegram-бота в фоновом потоке
     bot_thread = threading.Thread(target=run_telegram_bot, daemon=True)
     bot_thread.start()
 
-    # Запускаем консольный мониторинг в основном потоке
+    watcher_thread = threading.Thread(target=printer_watcher, daemon=True)
+    watcher_thread.start()
+
     console_monitor()
