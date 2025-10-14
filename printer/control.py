@@ -1,4 +1,3 @@
-# printer/control.py
 from .api import get_printer_data, send_gcode_script
 
 def toggle_led():

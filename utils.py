@@ -1,4 +1,3 @@
-# utils.py
 import os
 
 def clear_console():
