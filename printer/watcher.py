@@ -11,17 +11,16 @@ class PrintWatcher:
         self.bot = Bot(token=BOT_TOKEN)
         self.last_state = None
         self.last_filename = None
-        self._stop_event = threading.Event()
         self.last_progress = 0
+        self._stop_event = threading.Event()
 
-        # Создаём постоянный event loop
+        # Создаём отдельный event loop для отправки Telegram сообщений
         if sys.platform == "win32":
             asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
         self.loop = asyncio.new_event_loop()
         threading.Thread(target=self._run_loop, daemon=True).start()
 
     def _run_loop(self):
-        """Фоновая задача, постоянно крутит event loop."""
         asyncio.set_event_loop(self.loop)
         self.loop.run_forever()
 
@@ -43,7 +42,9 @@ class PrintWatcher:
         asyncio.run_coroutine_threadsafe(_send(), self.loop)
 
     def run(self):
-        print("🔍 Запуск HTTP-наблюдателя за печатью...")
+        print("🔍 Запуск наблюдателя за печатью...")
+        notified_complete = False
+
         while not self._stop_event.is_set():
             try:
                 ps = get_print_stats()
@@ -60,23 +61,37 @@ class PrintWatcher:
                         self.send_telegram(f"🖨️ Началась печать: <b>{filename}</b>")
                         self.last_state = "printing"
                         self.last_filename = filename
+                        notified_complete = False
 
-                elif (state == "complete") or (
-                    state in ("standby", "idle") and
-                    self.last_state == "printing" and
-                    progress >= 0.99
-                ):
-                    msg = f"✅ Печать завершена: <b>{self.last_filename}</b>" if self.last_filename else "✅ Печать завершена!"
-                    self.send_telegram(msg)
-                    self.last_state = "complete"
-                    self.last_filename = None
+                elif state == "complete" and not notified_complete:
+                    if self.last_state == "printing":
+                        msg = (
+                            f"✅ Печать завершена: <b>{self.last_filename}</b>"
+                            if self.last_filename else
+                            "✅ Печать завершена!"
+                        )
+                        self.send_telegram(msg)
+                        notified_complete = True
+                        self.last_state = "complete"
+                        self.last_filename = None
 
                 elif state in ("error", "cancelled"):
                     if self.last_state == "printing":
-                        msg = f"⚠️ Печать прервана: <b>{self.last_filename}</b>" if self.last_filename else "⚠️ Печать прервана!"
+                        msg = (
+                            f"⚠️ Печать прервана: <b>{self.last_filename}</b>"
+                            if self.last_filename else
+                            "⚠️ Печать прервана!"
+                        )
                         self.send_telegram(msg)
                         self.last_state = state
                         self.last_filename = None
+                        notified_complete = False
+
+                # === СБРОС ФЛАГА после возврата в idle ===
+                elif state in ("standby", "idle") and self.last_state in ("complete", "error", "cancelled"):
+                    self.last_state = "idle"
+                    self.last_filename = None
+                    notified_complete = False
 
                 self.last_progress = progress
 
