@@ -4,11 +4,8 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="49fb84a1-7d96-4b42-8eae-47000acb548c" name="Changes" comment="fix looped complete msg">
+    <list default="true" id="49fb84a1-7d96-4b42-8eae-47000acb548c" name="Changes" comment="back up">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/config.py" beforeDir="false" afterPath="$PROJECT_DIR$/config.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/main.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/requirements.txt" beforeDir="false" afterPath="$PROJECT_DIR$/requirements.txt" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -56,20 +53,20 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "Python.events.executor": "Run",
-    "Python.main.executor": "Run",
-    "Python.printer_control.executor": "Run",
-    "Python.printer_data_parser.executor": "Run",
-    "Python.spaghetti_detector.executor": "Run",
-    "Python.watcher.executor": "Run",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "git-widget-placeholder": "new__struct",
-    "last_opened_file_path": "D:/python/3d_printer_parser"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;Python.events.executor&quot;: &quot;Run&quot;,
+    &quot;Python.main.executor&quot;: &quot;Run&quot;,
+    &quot;Python.printer_control.executor&quot;: &quot;Run&quot;,
+    &quot;Python.printer_data_parser.executor&quot;: &quot;Run&quot;,
+    &quot;Python.spaghetti_detector.executor&quot;: &quot;Run&quot;,
+    &quot;Python.watcher.executor&quot;: &quot;Run&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;new__struct&quot;,
+    &quot;last_opened_file_path&quot;: &quot;D:/python/3d_printer_parser&quot;
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
       <recent name="D:\python\3d_printer_parser" />
@@ -182,7 +179,15 @@
       <option name="project" value="LOCAL" />
       <updated>1760464303908</updated>
     </task>
-    <option name="localTasksCounter" value="12" />
+    <task id="LOCAL-00012" summary="back up">
+      <option name="closed" value="true" />
+      <created>1761410312827</created>
+      <option name="number" value="00012" />
+      <option name="presentableId" value="LOCAL-00012" />
+      <option name="project" value="LOCAL" />
+      <updated>1761410312827</updated>
+    </task>
+    <option name="localTasksCounter" value="13" />
     <servers />
   </component>
   <component name="UnknownFeatures">
@@ -211,6 +216,7 @@
     <MESSAGE value="new arch" />
     <MESSAGE value="test and fix watcher" />
     <MESSAGE value="fix looped complete msg" />
-    <option name="LAST_COMMIT_MESSAGE" value="fix looped complete msg" />
+    <MESSAGE value="back up" />
+    <option name="LAST_COMMIT_MESSAGE" value="back up" />
   </component>
 </project>

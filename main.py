@@ -1,13 +1,21 @@
+# main.py
 import time
 import threading
+import signal
+import importlib
 from utils import clear_console
 from tg_bot.bot import run_telegram_bot
-from printer.status import get_print_stats, get_display_status, get_idle_timeout, get_extruder, get_heater_bed, format_time
+from printer.status import (
+    get_print_stats, get_display_status, get_idle_timeout,
+    get_extruder, get_heater_bed, format_time
+)
 from printer.watcher import PrintWatcher
-from printer.spaghetti_detector import run_spaghetti_detector
+from printer import spaghetti_detector
+
+stop_event = threading.Event()
 
 def console_monitor():
-    while True:
+    while not stop_event.is_set():
         try:
             ps = get_print_stats()
             ds = get_display_status()
@@ -43,20 +51,58 @@ def console_monitor():
             clear_console()
             print(f"Ошибка консоли: {e}")
 
-        time.sleep(2)
+        stop_event.wait(timeout=2)
 
-def run_watcher():
-    watcher = PrintWatcher()
-    watcher.run()
+def run_telegram_thread():
+    run_telegram_bot()  # run_polling() внутри блокирует, поэтому в отдельном потоке
 
-def run_spaghetti_detector_thread():
-        run_spaghetti_detector()
+def run_watcher_thread(watcher: PrintWatcher):
+    watcher.run()  # blocking
 
+def run_spaghetti_thread():
+    # запускаем run_spaghetti_detector в отдельном потоке на всякий случай
+    spaghetti_detector.run_spaghetti_detector()
+
+def _graceful_shutdown(watcher_instance=None):
+    print("Shutting down...")
+    stop_event.set()
+
+    # Попытка корректно остановить watcher, если есть метод stop()
+    try:
+        if watcher_instance and hasattr(watcher_instance, "stop"):
+            watcher_instance.stop()
+    except Exception as e:
+        print("Error stopping watcher:", e)
+
+    # Попытка остановить детектор — если модуль хранит экземпляр detector в sp._detector
+    try:
+        sp = importlib.import_module("printer.spaghetti_detector")
+        det = getattr(sp, "_detector", None)
+        if det and hasattr(det, "stop"):
+            det.stop()
+    except Exception as e:
+        print("Error stopping spaghetti detector:", e)
 
 if __name__ == "__main__":
-    threading.Thread(target=run_telegram_bot, daemon=True, name="TelegramBot").start()
+    # Telegram bot
+    threading.Thread(target=run_telegram_thread, daemon=True, name="TelegramBot").start()
 
-    threading.Thread(target=run_watcher, daemon=True, name="PrintWatcher").start()
+    # Создаём watcher и запускаем его в потоке, чтобы иметь ссылку для .stop()
+    watcher = PrintWatcher()
+    threading.Thread(target=run_watcher_thread, args=(watcher,), daemon=True, name="PrintWatcher").start()
 
-    threading.Thread(target=run_spaghetti_detector_thread, daemon=True, name="SpaghettiDetector").start()
-    console_monitor()
+    # Spaghetti detector — запускаем в отдельном потоке (safety: если функция блокирует)
+    threading.Thread(target=run_spaghetti_thread, daemon=True, name="SpaghettiDetector").start()
+
+    # Обработчик сигнала SIGINT для корректного завершения
+    def _on_sigint(signum, frame):
+        _graceful_shutdown(watcher_instance=watcher)
+
+    signal.signal(signal.SIGINT, _on_sigint)
+    signal.signal(signal.SIGTERM, _on_sigint)
+
+    # Запускаем монитор в основном потоке (интерфейс)
+    try:
+        console_monitor()
+    finally:
+        _graceful_shutdown(watcher_instance=watcher)
