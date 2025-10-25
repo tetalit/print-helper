@@ -1,4 +1,3 @@
-# main.py
 import time
 import threading
 import signal
@@ -11,6 +10,8 @@ from printer.status import (
 )
 from printer.watcher import PrintWatcher
 from printer import spaghetti_detector
+from printer.cleanup import cleanup_old_images
+from printer.detector.service import TEMP_DIR
 
 stop_event = threading.Event()
 
@@ -83,6 +84,8 @@ def _graceful_shutdown(watcher_instance=None):
         print("Error stopping spaghetti detector:", e)
 
 if __name__ == "__main__":
+    removed = cleanup_old_images(TEMP_DIR, max_age_hours=12)
+    print(f"Очистка старых снимков: удалено {removed} фото")
     # Telegram bot
     threading.Thread(target=run_telegram_thread, daemon=True, name="TelegramBot").start()
 
@@ -100,7 +103,7 @@ if __name__ == "__main__":
     signal.signal(signal.SIGINT, _on_sigint)
     signal.signal(signal.SIGTERM, _on_sigint)
 
-    # Запускаем монитор в основном потоке (интерфейс)
+    # Запускаем монитор в основном потоке
     try:
         console_monitor()
     finally:

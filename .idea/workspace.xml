@@ -4,10 +4,9 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="49fb84a1-7d96-4b42-8eae-47000acb548c" name="Changes" comment="restruct spaghetti detector">
+    <list default="true" id="49fb84a1-7d96-4b42-8eae-47000acb548c" name="Changes" comment="add photo for status">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/main.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tg_bot/bot.py" beforeDir="false" afterPath="$PROJECT_DIR$/tg_bot/bot.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -197,7 +196,15 @@
       <option name="project" value="LOCAL" />
       <updated>1761410808038</updated>
     </task>
-    <option name="localTasksCounter" value="14" />
+    <task id="LOCAL-00014" summary="add photo for status">
+      <option name="closed" value="true" />
+      <created>1761411793296</created>
+      <option name="number" value="00014" />
+      <option name="presentableId" value="LOCAL-00014" />
+      <option name="project" value="LOCAL" />
+      <updated>1761411793296</updated>
+    </task>
+    <option name="localTasksCounter" value="15" />
     <servers />
   </component>
   <component name="UnknownFeatures">
@@ -228,6 +235,7 @@
     <MESSAGE value="fix looped complete msg" />
     <MESSAGE value="back up" />
     <MESSAGE value="restruct spaghetti detector" />
-    <option name="LAST_COMMIT_MESSAGE" value="restruct spaghetti detector" />
+    <MESSAGE value="add photo for status" />
+    <option name="LAST_COMMIT_MESSAGE" value="add photo for status" />
   </component>
 </project>
