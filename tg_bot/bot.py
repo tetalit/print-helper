@@ -1,4 +1,9 @@
 import asyncio
+import io
+import cv2
+from telegram import Update
+from telegram.ext import ContextTypes
+from printer.detector.camera import fetch_snapshot
 from telegram import Update, KeyboardButton, ReplyKeyboardMarkup
 from telegram.ext import Application, CommandHandler, MessageHandler, ContextTypes, filters
 from config import BOT_TOKEN, ALLOWED_CHAT_ID
@@ -25,8 +30,7 @@ def get_printer_status_text():
         bed_temp = hb.get("temperature", 0)
         bed_target = hb.get("target", 0)
 
-        text = "🖨️ Printer Monitor\n" + "="*40 + "\n"
-        text += f"Файл:          {filename}\n"
+        text = f"Файл:          {filename}\n"
         text += f"Статус:        {state}\n"
         text += f"Прогресс:      {progress:.1f}%\n"
         text += f"Время печати:  {format_time(printing_time)}\n"
@@ -34,7 +38,6 @@ def get_printer_status_text():
         text += f"Стол:          {bed_temp:.1f}/{bed_target:.1f} °C\n"
         if message:
             text += f"Сообщение:     {message}\n"
-        text += "="*40
         return text
     except Exception as e:
         return f"Ошибка получения данных: {e}"
@@ -59,7 +62,23 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     if text == "Статус принтера":
         status_text = get_printer_status_text()
-        await update.message.reply_text(f"<pre>{status_text}</pre>", parse_mode="HTML")
+
+        # Попытка получить снимок и отправить его в памяти
+        try:
+            frame_bgr = fetch_snapshot()  # numpy BGR
+            # Кодируем в JPEG в памяти
+            success, encoded = cv2.imencode('.jpg', frame_bgr, [int(cv2.IMWRITE_JPEG_QUALITY), 90])
+            if success:
+                bio = io.BytesIO(encoded.tobytes())
+                bio.name = "status.jpg"  # telegram-потребность для некоторых клиентов
+                # Можно отправить фото с подписью (caption) — есть ограничение на длину подписи (~1024 символа)
+                await update.message.reply_photo(photo=bio, caption=f"<pre>{status_text}</pre>", parse_mode="HTML")
+            else:
+                # fallback — отправить только текст
+                await update.message.reply_text(f"<pre>{status_text}</pre>", parse_mode="HTML")
+        except Exception as e:
+            # Если не получилось получить/закодировать кадр — просто отправляем текст
+            await update.message.reply_text(f"<pre>{status_text}</pre>\n\n(Фото недоступно: {e})", parse_mode="HTML")
 
     elif text == "Пауза":
         send_gcode_script("PAUSE")

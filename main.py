@@ -35,7 +35,6 @@ def console_monitor():
             bed_target = hb.get("target", 0)
 
             clear_console()
-            print("Printer Monitor")
             print("="*40)
             print(f"Файл:          {filename}")
             print(f"Статус:        {state}")
