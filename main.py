@@ -3,7 +3,8 @@ import threading
 from utils import clear_console
 from tg_bot.bot import run_telegram_bot
 from printer.status import get_print_stats, get_display_status, get_idle_timeout, get_extruder, get_heater_bed, format_time
-from printer.watcher import PrintWatcher  # ← новый модуль
+from printer.watcher import PrintWatcher
+from printer.spaghetti_detector import run_spaghetti_detector
 
 def console_monitor():
     while True:
@@ -48,9 +49,14 @@ def run_watcher():
     watcher = PrintWatcher()
     watcher.run()
 
+def run_spaghetti_detector_thread():
+        run_spaghetti_detector()
+
+
 if __name__ == "__main__":
     threading.Thread(target=run_telegram_bot, daemon=True, name="TelegramBot").start()
 
     threading.Thread(target=run_watcher, daemon=True, name="PrintWatcher").start()
 
+    threading.Thread(target=run_spaghetti_detector_thread, daemon=True, name="SpaghettiDetector").start()
     console_monitor()
