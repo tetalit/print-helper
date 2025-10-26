@@ -1,4 +1,5 @@
 import io
+import os
 import cv2
 from telegram import (
     Update,
@@ -68,6 +69,7 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         [KeyboardButton("Пауза"), KeyboardButton("Продолжить")],
         [KeyboardButton("Прекратить печать")],
         [KeyboardButton("Вкл/Выкл подсветку стола")],
+        [KeyboardButton("Оценить дефекты")],
     ]
     reply_markup = ReplyKeyboardMarkup(keyboard, resize_keyboard=True)
     await update.message.reply_text("Бот запущен", reply_markup=reply_markup)
@@ -80,8 +82,6 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
 
     text = update.message.text.strip()
-    ps = get_print_stats()
-    state = ps.get("state", "unknown")
 
     if text == "Статус принтера":
         status_text = get_printer_status_text()
@@ -92,15 +92,21 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
             if success:
                 bio = io.BytesIO(encoded.tobytes())
                 bio.name = "status.jpg"
-                await update.message.reply_photo(photo=bio, caption=f"<pre>{status_text}</pre>", parse_mode="HTML")
+                await update.message.reply_photo(
+                    photo=bio, caption=f"<pre>{status_text}</pre>", parse_mode="HTML"
+                )
             else:
                 await update.message.reply_text(f"<pre>{status_text}</pre>", parse_mode="HTML")
         except Exception as e:
-            await update.message.reply_text(f"<pre>{status_text}</pre>\n\n(Фото недоступно: {e})", parse_mode="HTML")
+            await update.message.reply_text(
+                f"<pre>{status_text}</pre>\n\n(Фото недоступно: {e})", parse_mode="HTML"
+            )
 
     elif text == "Пауза":
-        if state not in ["printing"]:
-            await update.message.reply_text(f"Невозможно приостановить печать, текущий статус: {state}")
+        # безопасная отправка PAUSE — только если печать идёт
+        state = get_print_stats().get("state", "").lower()
+        if state != "printing":
+            await update.message.reply_text(f"Невозможно поставить на паузу (текущий статус: {state}).")
             return
         try:
             send_gcode_script("PAUSE")
@@ -109,8 +115,9 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
             await update.message.reply_text(f"Ошибка при отправке PAUSE: {e}")
 
     elif text == "Продолжить":
+        state = get_print_stats().get("state", "").lower()
         if state not in ["paused"]:
-            await update.message.reply_text(f"Невозможно продолжить печать, текущий статус: {state}")
+            await update.message.reply_text("Принтер не находится в состоянии 'paused'. Невозможно продолжить.")
             return
         try:
             send_gcode_script("RESUME")
@@ -118,13 +125,14 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
         except RuntimeError as e:
             msg = str(e)
             if "Must home axis first" in msg:
-                await update.message.reply_text("Невозможно продолжить печать: необходимо откалибровать оси (home).")
+                await update.message.reply_text("Невозможно продолжить: требуется калибровка осей (Home).")
             else:
                 await update.message.reply_text(f"Ошибка отправки RESUME: {e}")
 
     elif text == "Прекратить печать":
+        state = get_print_stats().get("state", "").lower()
         if state not in ["printing", "paused"]:
-            await update.message.reply_text(f"Невозможно прекратить печать, текущий статус: {state}")
+            await update.message.reply_text("Принтер не печатает — отмена не требуется.")
             return
         try:
             send_gcode_script("CANCEL_PRINT")
@@ -140,58 +148,78 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
         else:
             await update.message.reply_text("Ошибка управления подсветкой.")
 
+    elif text == "Оценить дефекты":
+        await show_defect_review_menu(update, context)
+
     else:
         await update.message.reply_text("Неизвестная команда. Нажми кнопку меню.")
 
-# --- Интерактивные кнопки обратной связи по дефектам ---
-async def send_defect_feedback(bot, chat_id, photo_path, conf):
 
-   # Вызывается из detector.notifier после отправки уведомления. Создаёт сообщение с кнопками "Подтвердить" / "Ложный"
-    keyboard = InlineKeyboardMarkup(
-        [
+# --- Меню оценки дефектов ---
+async def show_defect_review_menu(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    manager = TrainingDataManager()
+    files = manager.list_pending_alerts(limit=5)
+
+    if not files:
+        await update.message.reply_text("Нет необработанных дефектов.")
+        return
+
+    for path in files:
+        # пытаемся вытащить уверенность из имени файла или метаданных (если есть)
+        conf = 0.0
+        basename = os.path.basename(path)
+        # пытаемся найти число в конце имени _0.84.jpg
+        try:
+            name_no_ext = os.path.splitext(basename)[0]
+            parts = name_no_ext.split("_0.")
+            last = parts[-1]
+            conf = float(last)
+        except Exception:
+            conf = 0.0
+
+        filename = os.path.basename(path)
+        kb = InlineKeyboardMarkup([
             [
-                InlineKeyboardButton("Подтвердить дефект", callback_data=f"defect_true|{photo_path}|{conf}"),
-                InlineKeyboardButton("Ложное срабатывание", callback_data=f"defect_false|{photo_path}|{conf}"),
+                InlineKeyboardButton("Подтвердить дефект", callback_data=f"defect_true|{filename}|{conf:.2f}"),
+                InlineKeyboardButton("Ложное срабатывание", callback_data=f"defect_false|{filename}|{conf:.2f}")
             ]
-        ]
-    )
-    with open(photo_path, "rb") as f:
-        await bot.send_photo(
-            chat_id=chat_id,
-            photo=f,
-            caption=f"Подтвердите результат обнаружения (уверенность {conf:.2f})",
-            reply_markup=keyboard,
-        )
+        ])
+        try:
+            with open(path, "rb") as f:
+                await update.message.reply_photo(photo=f, caption=f"Проверка дефекта: {filename}\nconf={conf:.2f}", reply_markup=kb)
+        except Exception as e:
+            await update.message.reply_text(f"Не удалось отправить {filename}: {e}")
 
 
+# --- Обработка нажатий обратной связи ---
 async def handle_defect_feedback(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     await query.answer()
-
     data = query.data.split("|")
     if len(data) != 3:
         return
 
-    action, photo_path, conf_str = data
-    conf = float(conf_str)
+    action, filename, conf_str = data
+    try:
+        conf = float(conf_str)
+    except Exception:
+        conf = None
+
+    photo_path = os.path.join(os.getcwd(), "spaghetti_alerts", filename)
     manager = TrainingDataManager()
 
     if action == "defect_true":
         manager.add_entry(photo_path, conf, confirmed=True)
-        await query.edit_message_caption(
-            caption=f"Дефект подтверждён (уверенность {conf:.2f})"
-        )
+        await query.edit_message_caption(caption=f"Дефект подтверждён (уверенность {conf:.2f})" if conf is not None else "✅ Дефект подтверждён")
 
     elif action == "defect_false":
         manager.add_entry(photo_path, conf, confirmed=False)
-        await query.edit_message_caption(
-            caption=f"Ложное срабатывание (уверенность {conf:.2f})"
-        )
+        await query.edit_message_caption(caption=f"Ложное срабатывание (уверенность {conf:.2f})" if conf is not None else "❌ Ложное срабатывание")
+
 
 # --- Запуск бота ---
 def run_telegram_bot():
     application = Application.builder().token(BOT_TOKEN).build()
-
     application.add_handler(CommandHandler("start", start))
     application.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
     application.add_handler(CallbackQueryHandler(handle_defect_feedback))

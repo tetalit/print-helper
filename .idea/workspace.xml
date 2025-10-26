@@ -4,10 +4,15 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="49fb84a1-7d96-4b42-8eae-47000acb548c" name="Changes" comment="new folder config, upgrade auto-conf">
+    <list default="true" id="49fb84a1-7d96-4b42-8eae-47000acb548c" name="Changes" comment="fix + handel user message improve">
+      <change beforePath="$PROJECT_DIR$/.idea/3d_printer_parser.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/3d_printer_parser.iml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/config/config.py" beforeDir="false" afterPath="$PROJECT_DIR$/config/config.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/main.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/printer/detector/processing.py" beforeDir="false" afterPath="$PROJECT_DIR$/printer/detector/processing.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/printer/detector/service.py" beforeDir="false" afterPath="$PROJECT_DIR$/printer/detector/service.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/printer/detector/training_data_manager.py" beforeDir="false" afterPath="$PROJECT_DIR$/printer/detector/training_data_manager.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/requirements.txt" beforeDir="false" afterPath="$PROJECT_DIR$/requirements.txt" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/tg_bot/bot.py" beforeDir="false" afterPath="$PROJECT_DIR$/tg_bot/bot.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -56,29 +61,58 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "Python.bot.executor": "Run",
-    "Python.events.executor": "Run",
-    "Python.main.executor": "Run",
-    "Python.printer_control.executor": "Run",
-    "Python.printer_data_parser.executor": "Run",
-    "Python.spaghetti_detector.executor": "Run",
-    "Python.watcher.executor": "Run",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "git-widget-placeholder": "new__struct",
-    "last_opened_file_path": "D:/python/3d_printer_parser"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;Notification.DisplayName-DoNotAsk-Plugin Error&quot;: &quot;Plugins failed to load&quot;,
+    &quot;Notification.DoNotAsk-Plugin Error&quot;: &quot;true&quot;,
+    &quot;Python.bot.executor&quot;: &quot;Run&quot;,
+    &quot;Python.events.executor&quot;: &quot;Run&quot;,
+    &quot;Python.main.executor&quot;: &quot;Run&quot;,
+    &quot;Python.printer_control.executor&quot;: &quot;Run&quot;,
+    &quot;Python.printer_data_parser.executor&quot;: &quot;Run&quot;,
+    &quot;Python.spaghetti_detector.executor&quot;: &quot;Run&quot;,
+    &quot;Python.watcher.executor&quot;: &quot;Run&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;full.screen.before.presentation.mode&quot;: &quot;false&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;new__struct&quot;,
+    &quot;last_opened_file_path&quot;: &quot;D:/python/3d_printer_parser&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.keymap&quot;
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
       <recent name="D:\python\3d_printer_parser" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="D:\python\3d_printer_parser\spaghetti_alerts" />
       <recent name="D:\python\3d_printer_parser\config" />
       <recent name="D:\python\3d_printer_parser\printer" />
     </key>
+  </component>
+  <component name="RunManager">
+    <configuration name="main" type="PythonConfigurationType" factoryName="Python" nameIsGenerated="true">
+      <module name="3d_printer_parser" />
+      <option name="ENV_FILES" value="" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
+      <option name="SDK_HOME" value="" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+      <option name="IS_MODULE_SDK" value="true" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/main.py" />
+      <option name="PARAMETERS" value="" />
+      <option name="SHOW_COMMAND_LINE" value="false" />
+      <option name="EMULATE_TERMINAL" value="false" />
+      <option name="MODULE_MODE" value="false" />
+      <option name="REDIRECT_INPUT" value="false" />
+      <option name="INPUT_FILE" value="" />
+      <method v="2" />
+    </configuration>
   </component>
   <component name="SharedIndexes">
     <attachedChunks>
@@ -240,7 +274,15 @@
       <option name="project" value="LOCAL" />
       <updated>1761474054321</updated>
     </task>
-    <option name="localTasksCounter" value="19" />
+    <task id="LOCAL-00019" summary="fix + handel user message improve">
+      <option name="closed" value="true" />
+      <created>1761477047381</created>
+      <option name="number" value="00019" />
+      <option name="presentableId" value="LOCAL-00019" />
+      <option name="project" value="LOCAL" />
+      <updated>1761477047381</updated>
+    </task>
+    <option name="localTasksCounter" value="20" />
     <servers />
   </component>
   <component name="UnknownFeatures">
@@ -276,6 +318,7 @@
     <MESSAGE value="add auto stop function" />
     <MESSAGE value="safety.py" />
     <MESSAGE value="new folder config, upgrade auto-conf" />
-    <option name="LAST_COMMIT_MESSAGE" value="new folder config, upgrade auto-conf" />
+    <MESSAGE value="fix + handel user message improve" />
+    <option name="LAST_COMMIT_MESSAGE" value="fix + handel user message improve" />
   </component>
 </project>

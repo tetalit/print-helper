@@ -101,8 +101,8 @@ class SpaghettiDetectorService:
                 if (datetime.utcnow() - self.last_alert_time).total_seconds() >= COOLDOWN_AFTER_ALERT:
                     confirmed = self.aggregator.get_confirmed()
                     min_conf = min([d['conf'] for d in confirmed])
-                    out_path = os.path.join(TEMP_DIR, f"spaghetti_alert_{int(time.time())}.jpg")
-                    draw_boxes_and_save(frame, confirmed, out_path)
+                    out_path_base = os.path.join(TEMP_DIR, f"spaghetti_alert_{int(time.time())}.jpg")
+                    out_path = draw_boxes_and_save(frame, confirmed, out_path_base)
 
                     caption = f"Обнаружен возможный дефект! min_conf={min_conf:.2f}"
                     print(f"[DetectorService] ALERT (conf={min_conf:.2f}) -> {out_path}")
@@ -116,7 +116,8 @@ class SpaghettiDetectorService:
 
                     if stopped:
                         caption = (
-                            f"Печать остановлена!\n"
+                            f"Критический дефект\n"
+                            f"Печать остановлена\n"
                             f"Дефект подтверждён (уверенность {min_conf * 100:.1f}%)"
                         )
                     else:

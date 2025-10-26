@@ -11,7 +11,7 @@ def iou(boxA, boxB):
     boxBArea = max(1, (boxB[2]-boxB[0])) * max(1, (boxB[3]-boxB[1]))
     return interArea / float(boxAArea + boxBArea - interArea + 1e-9)
 
-def draw_boxes_and_save(img_bgr, detections, out_path):
+def draw_boxes_and_save(img_bgr, detections, out_path_base):
     img_rgb = img_bgr[..., ::-1]
     pil = Image.fromarray(img_rgb)
     draw = ImageDraw.Draw(pil)
@@ -19,11 +19,22 @@ def draw_boxes_and_save(img_bgr, detections, out_path):
         font = ImageFont.truetype("DejaVuSans.ttf", 16)
     except Exception:
         font = ImageFont.load_default()
+
+    # рисуем рамки
+    min_conf = 1.0
     for d in detections:
-        x1,y1,x2,y2 = d['box']
-        conf = d.get('conf', 0.0)
+        x1, y1, x2, y2 = d["box"]
+        conf = float(d.get("conf", 0.0))
+        min_conf = min(min_conf, conf)
         label = f"spaghetti {conf:.2f}"
-        draw.rectangle([x1,y1,x2,y2], outline="red", width=3)
-        draw.text((x1+4, y1+4), label, fill="red", font=font)
+        draw.rectangle([x1, y1, x2, y2], outline="red", width=3)
+        draw.text((x1 + 4, y1 + 4), label, fill="red", font=font)
+
+    # добавляем уверенность к имени файла
+    base, ext = os.path.splitext(out_path_base)
+    out_path = f"{base}_{min_conf:.2f}{ext}"
+
     os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
     pil.save(out_path)
+
+    return out_path  # важно: возвращаем путь с уверенностью

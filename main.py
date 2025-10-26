@@ -54,13 +54,13 @@ def console_monitor():
         stop_event.wait(timeout=2)
 
 def run_telegram_thread():
-    run_telegram_bot()  # run_polling() внутри блокирует, поэтому в отдельном потоке
+    run_telegram_bot()
 
 def run_watcher_thread(watcher: PrintWatcher):
-    watcher.run()  # blocking
+    watcher.run()
 
 def run_spaghetti_thread():
-    # запускаем run_spaghetti_detector в отдельном потоке на всякий случай
+    # запускаем run_spaghetti_detector в отдельном потоке
     spaghetti_detector.run_spaghetti_detector()
 
 def _graceful_shutdown(watcher_instance=None):
@@ -74,7 +74,7 @@ def _graceful_shutdown(watcher_instance=None):
     except Exception as e:
         print("Error stopping watcher:", e)
 
-    # Попытка остановить детектор — если модуль хранит экземпляр detector в sp._detector
+    # Попытка остановить детектор
     try:
         sp = importlib.import_module("printer.spaghetti_detector")
         det = getattr(sp, "_detector", None)
@@ -84,7 +84,7 @@ def _graceful_shutdown(watcher_instance=None):
         print("Error stopping spaghetti detector:", e)
 
 if __name__ == "__main__":
-    removed = cleanup_old_images(TEMP_DIR, max_age_hours=12)
+    removed = cleanup_old_images(TEMP_DIR, max_age_hours=72)
     print(f"Очистка старых снимков: удалено {removed} фото")
     # Telegram bot
     threading.Thread(target=run_telegram_thread, daemon=True, name="TelegramBot").start()
