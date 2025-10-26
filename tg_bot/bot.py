@@ -80,10 +80,11 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
 
     text = update.message.text.strip()
+    ps = get_print_stats()
+    state = ps.get("state", "unknown")
 
     if text == "Статус принтера":
         status_text = get_printer_status_text()
-
         try:
             from printer.detector.camera import fetch_snapshot
             frame_bgr = fetch_snapshot()
@@ -91,39 +92,56 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
             if success:
                 bio = io.BytesIO(encoded.tobytes())
                 bio.name = "status.jpg"
-                await update.message.reply_photo(
-                    photo=bio, caption=f"<pre>{status_text}</pre>", parse_mode="HTML"
-                )
+                await update.message.reply_photo(photo=bio, caption=f"<pre>{status_text}</pre>", parse_mode="HTML")
             else:
                 await update.message.reply_text(f"<pre>{status_text}</pre>", parse_mode="HTML")
         except Exception as e:
-            await update.message.reply_text(
-                f"<pre>{status_text}</pre>\n\n(Фото недоступно: {e})", parse_mode="HTML"
-            )
+            await update.message.reply_text(f"<pre>{status_text}</pre>\n\n(Фото недоступно: {e})", parse_mode="HTML")
 
     elif text == "Пауза":
-        send_gcode_script("PAUSE")
-        await update.message.reply_text("Печать приостановлена.")
+        if state not in ["printing"]:
+            await update.message.reply_text(f"Невозможно приостановить печать, текущий статус: {state}")
+            return
+        try:
+            send_gcode_script("PAUSE")
+            await update.message.reply_text("Печать приостановлена.")
+        except RuntimeError as e:
+            await update.message.reply_text(f"Ошибка при отправке PAUSE: {e}")
 
     elif text == "Продолжить":
-        send_gcode_script("RESUME")
-        await update.message.reply_text("Печать возобновлена.")
+        if state not in ["paused"]:
+            await update.message.reply_text(f"Невозможно продолжить печать, текущий статус: {state}")
+            return
+        try:
+            send_gcode_script("RESUME")
+            await update.message.reply_text("Печать возобновлена.")
+        except RuntimeError as e:
+            msg = str(e)
+            if "Must home axis first" in msg:
+                await update.message.reply_text("Невозможно продолжить печать: необходимо откалибровать оси (home).")
+            else:
+                await update.message.reply_text(f"Ошибка отправки RESUME: {e}")
 
     elif text == "Прекратить печать":
-        send_gcode_script("CANCEL_PRINT")
-        await update.message.reply_text("Печать отменена.")
+        if state not in ["printing", "paused"]:
+            await update.message.reply_text(f"Невозможно прекратить печать, текущий статус: {state}")
+            return
+        try:
+            send_gcode_script("CANCEL_PRINT")
+            await update.message.reply_text("Печать отменена.")
+        except RuntimeError as e:
+            await update.message.reply_text(f"Ошибка при отправке CANCEL_PRINT: {e}")
 
     elif text == "Вкл/Выкл подсветку стола":
-        state = toggle_led()
-        if state is not None:
-            msg = "Подсветка включена." if state == 1 else "Подсветка выключена."
+        state_led = toggle_led()
+        if state_led is not None:
+            msg = "Подсветка включена." if state_led == 1 else "Подсветка выключена."
             await update.message.reply_text(msg)
         else:
             await update.message.reply_text("Ошибка управления подсветкой.")
 
     else:
         await update.message.reply_text("Неизвестная команда. Нажми кнопку меню.")
-
 
 # --- Интерактивные кнопки обратной связи по дефектам ---
 async def send_defect_feedback(bot, chat_id, photo_path, conf):

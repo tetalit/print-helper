@@ -9,13 +9,15 @@ from .aggregator import Aggregator
 from .notifier import Notifier
 import os
 from datetime import datetime
-from safety import emergency_stop,RISK_THRESHOLD
+from .safety import emergency_stop, RISK_THRESHOLD
 import pathlib
 import json
+import cv2
 
+# Папка для временных снимков дефектов
 TEMP_DIR = os.path.join(os.getcwd(), "spaghetti_alerts")
 os.makedirs(TEMP_DIR, exist_ok=True)
-min_conf = RISK_THRESHOLD
+
 CONFIG_DIR = pathlib.Path(__file__).resolve().parent.parent / "config"
 RUNTIME_CONFIG_PATH = CONFIG_DIR / "runtime_config.json"
 
@@ -38,8 +40,27 @@ class SpaghettiDetectorService:
         self.last_alert_time = datetime.min
         self._stop = Event()
         self._thread = None
+        # Загружаем адаптивный порог из runtime_config
         runtime_conf = load_runtime_config()
         self.conf_thresh = runtime_conf.get("conf_thresh", 0.6)
+
+    def _process_frame(self, frame):
+
+        h0, w0 = frame.shape[:2]
+        resized = cv2.resize(frame, (640, 640))
+        rgb = cv2.cvtColor(resized, cv2.COLOR_BGR2RGB)
+        raw_preds = self.model.predict(rgb, imgsz=640, conf=self.conf_thresh)
+
+        detections = []
+        for p in raw_preds:
+            x1, y1, x2, y2 = p['xyxy']
+            scale_x = w0 / 640.0
+            scale_y = h0 / 640.0
+            detections.append({
+                'box': [int(x1*scale_x), int(y1*scale_y), int(x2*scale_x), int(y2*scale_y)],
+                'conf': p['conf']
+            })
+        return detections
 
     def adjust_conf_threshold(self):
         confirmed, false_pos, total = self.training_data.get_stats()
@@ -54,7 +75,7 @@ class SpaghettiDetectorService:
         elif ratio < 0.05:
             new_conf_thresh = max(0.4, self.conf_thresh - 0.05)
 
-        # если коэффициент изменился записываем новый в файл
+        # если коэффициент изменился, записываем новый в файл
         if new_conf_thresh != self.conf_thresh:
             self.conf_thresh = new_conf_thresh
             save_runtime_config({"conf_thresh": self.conf_thresh})
@@ -101,6 +122,7 @@ class SpaghettiDetectorService:
                     else:
                         caption += "\nПорог не превышен, печать продолжается."
 
+                    # отправка уведомления
                     self.notifier.send_photo(out_path, caption=caption)
                     self.last_alert_time = datetime.utcnow()
                     self.aggregator.history.clear()

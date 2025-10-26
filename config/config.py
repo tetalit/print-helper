@@ -15,7 +15,7 @@ CONSENSUS_K = 3  # порог количества кадров подряд к�
 WINDOW_S = 6.0            # окно в секундах для подтверждения
 SAMPLE_INTERVAL = 2.0     # каждые N секунд брать кадр
 COOLDOWN_AFTER_ALERT = 300.0  # секунд, чтобы не спамить
-MODEL_PATH = os.getenv("YOLO_MODEL_PATH", r"/yolo_spaghetti_93%.pt")
+MODEL_PATH = os.getenv("YOLO_MODEL_PATH") or os.path.join(os.getcwd(), "yolo_spaghetti_93%.pt")
 
 if not PRINTER_IP:
     raise ValueError("PRINTER_IP не задан в .env")
