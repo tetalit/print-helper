@@ -2,6 +2,7 @@ from ultralytics import YOLO
 from typing import List, Dict
 import numpy as np
 from config import MODEL_PATH
+from config import CONF_THRESH
 
 class SpaghettiModel:
     def __init__(self, model_path: str = MODEL_PATH):
@@ -13,7 +14,7 @@ class SpaghettiModel:
             print("[model] loading", self.model_path)
             self.model = YOLO(self.model_path)
 
-    def predict(self, img_rgb: np.ndarray, imgsz: int = 640, conf: float = 0.6) -> List[Dict]:
+    def predict(self, img_rgb: np.ndarray, imgsz: int = 640, conf: float = CONF_THRESH) -> List[Dict]:
 
         self.load()
         results = self.model.predict(source=img_rgb, imgsz=imgsz, conf=conf, verbose=False)

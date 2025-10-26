@@ -3,7 +3,7 @@ from threading import Thread, Event
 
 import cv2
 
-from config import CONF_THRESH, SAMPLE_INTERVAL, CONSENSUS_K, WINDOW_S, IOU_THRESH, BOT_TOKEN, ALLOWED_CHAT_ID, COOLDOWN_AFTER_ALERT, MODEL_PATH
+from config import CONF_THRESH, SAMPLE_INTERVAL, CONSENSUS_K, WINDOW_S, IOU_THRESH, BOT_TOKEN, ALLOWED_CHAT_ID, COOLDOWN_AFTER_ALERT, MODEL_PATH, AUTO_STOP_ENABLED
 from .camera import fetch_snapshot
 from .model import SpaghettiModel
 from .processing import draw_boxes_and_save
@@ -11,9 +11,14 @@ from .aggregator import Aggregator
 from .notifier import Notifier
 import os
 from datetime import datetime, timedelta
+from safety import emergency_stop,RISK_THRESHOLD
 
 TEMP_DIR = os.path.join(os.getcwd(), "spaghetti_alerts")
 os.makedirs(TEMP_DIR, exist_ok=True)
+
+min_conf = RISK_THRESHOLD
+
+
 
 class SpaghettiDetectorService:
     def __init__(self):
@@ -55,11 +60,31 @@ class SpaghettiDetectorService:
             if self.aggregator.has_consensus():
                 if (datetime.utcnow() - self.last_alert_time).total_seconds() >= COOLDOWN_AFTER_ALERT:
                     confirmed = self.aggregator.get_confirmed()
+                    min_conf = min([d['conf'] for d in confirmed])
                     out_path = os.path.join(TEMP_DIR, f"spaghetti_alert_{int(time.time())}.jpg")
                     draw_boxes_and_save(frame, confirmed, out_path)
-                    caption = f"Обнаружено дефект. min_conf={min([d['conf'] for d in confirmed]):.2f}"
-                    print("[DetectorService] alert ->", out_path)
+
+                    caption = f"Обнаружен возможный дефект! min_conf={min_conf:.2f}"
+
+                    print(f"[DetectorService] ALERT (conf={min_conf:.2f}) -> {out_path}")
+
+                    # Проверка на превышение порога
+                    if AUTO_STOP_ENABLED:
+                        stopped = emergency_stop(min_conf)
+                    else:
+                        stopped = False
+
+                    if stopped:
+                        caption = (
+                            f"Печать остановлена!\n"
+                            f"Обнаружен дефект (уверенность {min_conf * 100:.1f}%)"
+                        )
+                    else:
+                        caption += "\nПорог не превышен, печать продолжается."
+
+                    # Отправляем фото-уведомление
                     self.notifier.send_photo(out_path, caption=caption)
+
                     self.last_alert_time = datetime.utcnow()
                     self.aggregator.history.clear()
 

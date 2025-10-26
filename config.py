@@ -7,6 +7,7 @@ load_dotenv()
 PRINTER_IP = os.getenv("PRINTER_IP")
 BOT_TOKEN = os.getenv("BOT_TOKEN")
 ALLOWED_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
+AUTO_STOP_ENABLED = True # False — только уведомлять | True - авто остановка при средней уверенности > 0.85
 
 CONF_THRESH = 0.6  # порог точности определения модели
 IOU_THRESH = 0.5   # определяем тот же объект мы задетектили
