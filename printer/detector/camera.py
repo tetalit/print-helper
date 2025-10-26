@@ -2,7 +2,7 @@ import requests
 import numpy as np
 import cv2
 from typing import Optional
-from config import PRINTER_IP
+from config.config import PRINTER_IP
 
 def fetch_snapshot(timeout: float = 5.0) -> Optional[np.ndarray]:
     url = f"http://{PRINTER_IP}/webcam/?action=snapshot"

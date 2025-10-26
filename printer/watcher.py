@@ -1,10 +1,9 @@
-import time
 import threading
 import asyncio
 import sys
 from .status import get_print_stats, get_display_status
 from telegram import Bot
-from config import BOT_TOKEN, ALLOWED_CHAT_ID
+from config.config import BOT_TOKEN, ALLOWED_CHAT_ID
 
 class PrintWatcher:
     def __init__(self):

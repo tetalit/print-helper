@@ -1,16 +1,34 @@
-import asyncio
 import io
 import cv2
-from telegram import Update
-from telegram.ext import ContextTypes
-from printer.detector.camera import fetch_snapshot
-from telegram import Update, KeyboardButton, ReplyKeyboardMarkup
-from telegram.ext import Application, CommandHandler, MessageHandler, ContextTypes, filters
-from config import BOT_TOKEN, ALLOWED_CHAT_ID
-from printer.status import get_print_stats, get_display_status, get_idle_timeout, get_extruder, get_heater_bed, format_time
+from telegram import (
+    Update,
+    KeyboardButton,
+    ReplyKeyboardMarkup,
+    InlineKeyboardMarkup,
+    InlineKeyboardButton,
+)
+from telegram.ext import (
+    Application,
+    CommandHandler,
+    MessageHandler,
+    CallbackQueryHandler,
+    ContextTypes,
+    filters,
+)
+from config.config import BOT_TOKEN, ALLOWED_CHAT_ID
+from printer.status import (
+    get_print_stats,
+    get_display_status,
+    get_idle_timeout,
+    get_extruder,
+    get_heater_bed,
+    format_time,
+)
 from printer.control import toggle_led
 from printer.api import send_gcode_script
+from printer.detector.training_data_manager import TrainingDataManager
 
+# --- Основные функции ---
 def get_printer_status_text():
     try:
         ps = get_print_stats()
@@ -42,15 +60,18 @@ def get_printer_status_text():
     except Exception as e:
         return f"Ошибка получения данных: {e}"
 
+
+# --- Обработчики Telegram ---
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     keyboard = [
         [KeyboardButton("Статус принтера")],
         [KeyboardButton("Пауза"), KeyboardButton("Продолжить")],
         [KeyboardButton("Прекратить печать")],
-        [KeyboardButton("Вкл/Выкл подсветку стола")]
+        [KeyboardButton("Вкл/Выкл подсветку стола")],
     ]
     reply_markup = ReplyKeyboardMarkup(keyboard, resize_keyboard=True)
     await update.message.reply_text("Бот запущен", reply_markup=reply_markup)
+
 
 async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
     user_id = str(update.effective_user.id)
@@ -63,22 +84,22 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if text == "Статус принтера":
         status_text = get_printer_status_text()
 
-        # Попытка получить снимок и отправить его в памяти
         try:
-            frame_bgr = fetch_snapshot()  # numpy BGR
-            # Кодируем в JPEG в памяти
-            success, encoded = cv2.imencode('.jpg', frame_bgr, [int(cv2.IMWRITE_JPEG_QUALITY), 90])
+            from printer.detector.camera import fetch_snapshot
+            frame_bgr = fetch_snapshot()
+            success, encoded = cv2.imencode(".jpg", frame_bgr, [int(cv2.IMWRITE_JPEG_QUALITY), 90])
             if success:
                 bio = io.BytesIO(encoded.tobytes())
-                bio.name = "status.jpg"  # telegram-потребность для некоторых клиентов
-                # Можно отправить фото с подписью (caption) — есть ограничение на длину подписи (~1024 символа)
-                await update.message.reply_photo(photo=bio, caption=f"<pre>{status_text}</pre>", parse_mode="HTML")
+                bio.name = "status.jpg"
+                await update.message.reply_photo(
+                    photo=bio, caption=f"<pre>{status_text}</pre>", parse_mode="HTML"
+                )
             else:
-                # fallback — отправить только текст
                 await update.message.reply_text(f"<pre>{status_text}</pre>", parse_mode="HTML")
         except Exception as e:
-            # Если не получилось получить/закодировать кадр — просто отправляем текст
-            await update.message.reply_text(f"<pre>{status_text}</pre>\n\n(Фото недоступно: {e})", parse_mode="HTML")
+            await update.message.reply_text(
+                f"<pre>{status_text}</pre>\n\n(Фото недоступно: {e})", parse_mode="HTML"
+            )
 
     elif text == "Пауза":
         send_gcode_script("PAUSE")
@@ -103,9 +124,59 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
     else:
         await update.message.reply_text("Неизвестная команда. Нажми кнопку меню.")
 
+
+# --- Интерактивные кнопки обратной связи по дефектам ---
+async def send_defect_feedback(bot, chat_id, photo_path, conf):
+
+   # Вызывается из detector.notifier после отправки уведомления. Создаёт сообщение с кнопками "Подтвердить" / "Ложный"
+    keyboard = InlineKeyboardMarkup(
+        [
+            [
+                InlineKeyboardButton("Подтвердить дефект", callback_data=f"defect_true|{photo_path}|{conf}"),
+                InlineKeyboardButton("Ложное срабатывание", callback_data=f"defect_false|{photo_path}|{conf}"),
+            ]
+        ]
+    )
+    with open(photo_path, "rb") as f:
+        await bot.send_photo(
+            chat_id=chat_id,
+            photo=f,
+            caption=f"Подтвердите результат обнаружения (уверенность {conf:.2f})",
+            reply_markup=keyboard,
+        )
+
+
+async def handle_defect_feedback(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    query = update.callback_query
+    await query.answer()
+
+    data = query.data.split("|")
+    if len(data) != 3:
+        return
+
+    action, photo_path, conf_str = data
+    conf = float(conf_str)
+    manager = TrainingDataManager()
+
+    if action == "defect_true":
+        manager.add_entry(photo_path, conf, confirmed=True)
+        await query.edit_message_caption(
+            caption=f"Дефект подтверждён (уверенность {conf:.2f})"
+        )
+
+    elif action == "defect_false":
+        manager.add_entry(photo_path, conf, confirmed=False)
+        await query.edit_message_caption(
+            caption=f"Ложное срабатывание (уверенность {conf:.2f})"
+        )
+
+# --- Запуск бота ---
 def run_telegram_bot():
     application = Application.builder().token(BOT_TOKEN).build()
+
     application.add_handler(CommandHandler("start", start))
     application.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
+    application.add_handler(CallbackQueryHandler(handle_defect_feedback))
+
     print("Telegram-бот запущен (опрос сообщений...)")
     application.run_polling()

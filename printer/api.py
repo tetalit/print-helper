@@ -1,5 +1,5 @@
 import requests
-from config import PRINTER_IP
+from config.config import PRINTER_IP
 
 def get_printer_data(endpoint: str):
     url = f"http://{PRINTER_IP}/printer/objects/query?{endpoint}"

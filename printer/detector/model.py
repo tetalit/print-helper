@@ -1,8 +1,8 @@
 from ultralytics import YOLO
 from typing import List, Dict
 import numpy as np
-from config import MODEL_PATH
-from config import CONF_THRESH
+from config.config import MODEL_PATH
+from config.config import CONF_THRESH
 
 class SpaghettiModel:
     def __init__(self, model_path: str = MODEL_PATH):
