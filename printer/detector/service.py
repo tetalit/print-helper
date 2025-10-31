@@ -64,7 +64,7 @@ class SpaghettiDetectorService:
 
     def adjust_conf_threshold(self):
         confirmed, false_pos, total = self.training_data.get_stats()
-        if total < 10:
+        if total < 5:
             return
 
         ratio = false_pos / total

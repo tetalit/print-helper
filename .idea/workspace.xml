@@ -4,16 +4,10 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="49fb84a1-7d96-4b42-8eae-47000acb548c" name="Changes" comment="fix + handel user message improve">
-      <change beforePath="$PROJECT_DIR$/.idea/3d_printer_parser.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/3d_printer_parser.iml" afterDir="false" />
+    <list default="true" id="49fb84a1-7d96-4b42-8eae-47000acb548c" name="Changes" comment="add approve button in bot and more other">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/config/config.py" beforeDir="false" afterPath="$PROJECT_DIR$/config/config.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/main.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/printer/detector/processing.py" beforeDir="false" afterPath="$PROJECT_DIR$/printer/detector/processing.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/printer/detector/service.py" beforeDir="false" afterPath="$PROJECT_DIR$/printer/detector/service.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/printer/detector/training_data_manager.py" beforeDir="false" afterPath="$PROJECT_DIR$/printer/detector/training_data_manager.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/requirements.txt" beforeDir="false" afterPath="$PROJECT_DIR$/requirements.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tg_bot/bot.py" beforeDir="false" afterPath="$PROJECT_DIR$/tg_bot/bot.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/printer/watcher.py" beforeDir="false" afterPath="$PROJECT_DIR$/printer/watcher.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -282,7 +276,15 @@
       <option name="project" value="LOCAL" />
       <updated>1761477047381</updated>
     </task>
-    <option name="localTasksCounter" value="20" />
+    <task id="LOCAL-00020" summary="add approve button in bot and more other">
+      <option name="closed" value="true" />
+      <created>1761505003059</created>
+      <option name="number" value="00020" />
+      <option name="presentableId" value="LOCAL-00020" />
+      <option name="project" value="LOCAL" />
+      <updated>1761505003059</updated>
+    </task>
+    <option name="localTasksCounter" value="21" />
     <servers />
   </component>
   <component name="UnknownFeatures">
@@ -319,6 +321,7 @@
     <MESSAGE value="safety.py" />
     <MESSAGE value="new folder config, upgrade auto-conf" />
     <MESSAGE value="fix + handel user message improve" />
-    <option name="LAST_COMMIT_MESSAGE" value="fix + handel user message improve" />
+    <MESSAGE value="add approve button in bot and more other" />
+    <option name="LAST_COMMIT_MESSAGE" value="add approve button in bot and more other" />
   </component>
 </project>

@@ -57,7 +57,7 @@ class PrintWatcher:
 
                 if state == "printing" and filename:
                     if self.last_state != "printing" or self.last_filename != filename:
-                        self.send_telegram(f"🖨️ Началась печать: <b>{filename}</b>")
+                        self.send_telegram(f"Началась печать: <b>{filename}</b>")
                         self.last_state = "printing"
                         self.last_filename = filename
                         notified_complete = False
@@ -65,9 +65,9 @@ class PrintWatcher:
                 elif state == "complete" and not notified_complete:
                     if self.last_state == "printing":
                         msg = (
-                            f"✅ Печать завершена: <b>{self.last_filename}</b>"
+                            f"Печать завершена: <b>{self.last_filename}</b>"
                             if self.last_filename else
-                            "✅ Печать завершена!"
+                            "Печать завершена!"
                         )
                         self.send_telegram(msg)
                         notified_complete = True
@@ -77,9 +77,9 @@ class PrintWatcher:
                 elif state in ("error", "cancelled"):
                     if self.last_state == "printing":
                         msg = (
-                            f"⚠️ Печать прервана: <b>{self.last_filename}</b>"
+                            f"Печать прервана: <b>{self.last_filename}</b>"
                             if self.last_filename else
-                            "⚠️ Печать прервана!"
+                            "Печать прервана!"
                         )
                         self.send_telegram(msg)
                         self.last_state = state
