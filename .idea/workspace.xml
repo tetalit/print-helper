@@ -4,10 +4,8 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="49fb84a1-7d96-4b42-8eae-47000acb548c" name="Changes" comment="add approve button in bot and more other">
+    <list default="true" id="49fb84a1-7d96-4b42-8eae-47000acb548c" name="Changes" comment="stable version">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/printer/detector/service.py" beforeDir="false" afterPath="$PROJECT_DIR$/printer/detector/service.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/printer/watcher.py" beforeDir="false" afterPath="$PROJECT_DIR$/printer/watcher.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -284,7 +282,15 @@
       <option name="project" value="LOCAL" />
       <updated>1761505003059</updated>
     </task>
-    <option name="localTasksCounter" value="21" />
+    <task id="LOCAL-00021" summary="stable version">
+      <option name="closed" value="true" />
+      <created>1761898927395</created>
+      <option name="number" value="00021" />
+      <option name="presentableId" value="LOCAL-00021" />
+      <option name="project" value="LOCAL" />
+      <updated>1761898927395</updated>
+    </task>
+    <option name="localTasksCounter" value="22" />
     <servers />
   </component>
   <component name="UnknownFeatures">
@@ -322,6 +328,8 @@
     <MESSAGE value="new folder config, upgrade auto-conf" />
     <MESSAGE value="fix + handel user message improve" />
     <MESSAGE value="add approve button in bot and more other" />
-    <option name="LAST_COMMIT_MESSAGE" value="add approve button in bot and more other" />
+    <MESSAGE value="stabel version" />
+    <MESSAGE value="stable version" />
+    <option name="LAST_COMMIT_MESSAGE" value="stable version" />
   </component>
 </project>
