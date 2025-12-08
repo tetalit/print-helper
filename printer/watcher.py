@@ -2,6 +2,7 @@ import threading
 import asyncio
 import sys
 from .status import get_print_stats, get_display_status
+from .timelapse import TimelapseRecorder
 from telegram import Bot
 from config.config import BOT_TOKEN, ALLOWED_CHAT_ID
 
@@ -12,6 +13,7 @@ class PrintWatcher:
         self.last_filename = None
         self.last_progress = 0
         self._stop_event = threading.Event()
+        self.timelapse_recorder = TimelapseRecorder()
 
         # Создаём отдельный event loop для отправки Telegram сообщений
         if sys.platform == "win32":
@@ -61,27 +63,51 @@ class PrintWatcher:
                         self.last_state = "printing"
                         self.last_filename = filename
                         notified_complete = False
+                        # Start timelapse recording
+                        self.timelapse_recorder.start_recording(filename)
+
+                    # Capture frame for timelapse every 5% progress
+                    if self.last_progress != progress:
+                        self.timelapse_recorder.capture_frame(progress)
 
                 elif state == "complete" and not notified_complete:
                     if self.last_state == "printing":
+                        # Stop timelapse recording and create GIF
+                        gif_path = self.timelapse_recorder.stop_recording()
+                        
                         msg = (
                             f"Печать завершена: <b>{self.last_filename}</b>"
                             if self.last_filename else
                             "Печать завершена!"
                         )
                         self.send_telegram(msg)
+                        
+                        # Send timelapse GIF if available
+                        if gif_path:
+                            caption = f"Таймлапс завершенной печати: <b>{self.last_filename}</b>"
+                            self.timelapse_recorder.send_gif_to_telegram(gif_path, caption)
+                        
                         notified_complete = True
                         self.last_state = "complete"
                         self.last_filename = None
 
                 elif state in ("error", "cancelled"):
                     if self.last_state == "printing":
+                        # Stop timelapse recording if print was cancelled/error
+                        gif_path = self.timelapse_recorder.stop_recording()
+                        
                         msg = (
                             f"Печать прервана: <b>{self.last_filename}</b>"
                             if self.last_filename else
                             "Печать прервана!"
                         )
                         self.send_telegram(msg)
+                        
+                        # Send timelapse GIF if available (partial timelapse)
+                        if gif_path:
+                            caption = f"Таймлапс прерванной печати: <b>{self.last_filename}</b>"
+                            self.timelapse_recorder.send_gif_to_telegram(gif_path, caption)
+                        
                         self.last_state = state
                         self.last_filename = None
                         notified_complete = False
@@ -101,4 +127,5 @@ class PrintWatcher:
 
     def stop(self):
         self._stop_event.set()
+        self.timelapse_recorder.cleanup()
         self.loop.call_soon_threadsafe(self.loop.stop)
