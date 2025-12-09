@@ -1,21 +1,27 @@
-# config.py
+# config.py - Legacy compatibility module
+# This module now uses the new ConfigManager for backward compatibility
 import os
 from dotenv import load_dotenv
+from .config_manager import get_config
 
 load_dotenv()
 
-PRINTER_IP = os.getenv("PRINTER_IP")
-BOT_TOKEN = os.getenv("BOT_TOKEN")
-ALLOWED_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
-AUTO_STOP_ENABLED = True # False — только уведомлять | True - авто остановка при средней уверенности > 0.85
+# Load configuration through the new manager
+_config = get_config()
 
-CONF_THRESH = 0.6  # порог точности определения модели
-IOU_THRESH = 0.5   # определяем тот же объект мы задетектили
-CONSENSUS_K = 3  # порог количества кадров подряд кадров
-WINDOW_S = 6.0            # окно в секундах для подтверждения
-SAMPLE_INTERVAL = 2.0     # каждые N секунд брать кадр
-COOLDOWN_AFTER_ALERT = 10.0  # секунд, чтобы не спамить
-MODEL_PATH = os.getenv("YOLO_MODEL_PATH") or os.path.join(os.getcwd(), "yolo_spaghetti_93%.pt")
+# Expose configuration values for backward compatibility
+PRINTER_IP = _config.printer_ip
+BOT_TOKEN = _config.bot_token
+ALLOWED_CHAT_ID = _config.allowed_chat_id
+AUTO_STOP_ENABLED = _config.auto_stop_enabled
+
+CONF_THRESH = _config.conf_thresh  # порог точности определения модели
+IOU_THRESH = _config.iou_thresh    # определяем тот же объект мы задетектили
+CONSENSUS_K = _config.consensus_k  # порог количества кадров подряд кадров
+WINDOW_S = _config.window_s        # окно в секундах для подтверждения
+SAMPLE_INTERVAL = _config.sample_interval  # каждые N секунд брать кадр
+COOLDOWN_AFTER_ALERT = _config.cooldown_after_alert  # секунд, чтобы не спамить
+MODEL_PATH = _config.model_path
 
 if not PRINTER_IP:
     raise ValueError("PRINTER_IP не задан в .env")

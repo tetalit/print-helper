@@ -1,15 +1,17 @@
 import time
 from threading import Thread, Event
-from .training_data_manager import TrainingDataManager
 from config.config import SAMPLE_INTERVAL, CONSENSUS_K, WINDOW_S, IOU_THRESH, BOT_TOKEN, ALLOWED_CHAT_ID, COOLDOWN_AFTER_ALERT, MODEL_PATH, AUTO_STOP_ENABLED
-from .camera import fetch_snapshot
-from .model import SpaghettiModel
-from .processing import draw_boxes_and_save
-from .aggregator import Aggregator
-from .notifier import Notifier
+from .core import (
+    SpaghettiModel, 
+    draw_boxes_and_save, 
+    Aggregator, 
+    Notifier, 
+    emergency_stop, 
+    TrainingDataManager
+)
+from utils.camera import fetch_snapshot
 import os
 from datetime import datetime
-from .safety import emergency_stop, RISK_THRESHOLD
 import pathlib
 import json
 import cv2
@@ -124,7 +126,15 @@ class SpaghettiDetectorService:
                         caption += "\nПорог не превышен, печать продолжается."
 
                     # отправка уведомления
-                    self.notifier.send_photo(out_path, caption=caption)
+                    import asyncio
+                    try:
+                        loop = asyncio.get_running_loop()
+                        # If we're in an event loop, run in executor
+                        loop.run_in_executor(None, lambda: asyncio.run(self._send_photo_async(out_path, caption=caption)))
+                    except RuntimeError:
+                        # No event loop running, safe to call directly
+                        asyncio.run(self._send_photo_async(out_path, caption=caption))
+                    
                     self.last_alert_time = datetime.utcnow()
                     self.aggregator.history.clear()
 
@@ -135,6 +145,10 @@ class SpaghettiDetectorService:
             time.sleep(max(0.0, SAMPLE_INTERVAL - elapsed))
 
         print("[DetectorService] stopped")
+
+    async def _send_photo_async(self, photo_path: str, caption: str = ""):
+        """Async helper to send photo."""
+        await self.notifier.send_photo(photo_path, caption=caption)
 
     def start(self):
         if self._thread and self._thread.is_alive():

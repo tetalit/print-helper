@@ -12,6 +12,12 @@ from printer.watcher import PrintWatcher
 from printer import spaghetti_detector
 from printer.cleanup import cleanup_old_images
 from printer.detector.service import TEMP_DIR
+from utils.logger import setup_logging, get_logger
+import sys
+
+# Set up logging
+logger = setup_logging()
+logger = get_logger('main')
 
 stop_event = threading.Event()
 
@@ -48,23 +54,34 @@ def console_monitor():
             print("="*40)
 
         except Exception as e:
+            logger.error(f"Console monitor error: {e}")
             clear_console()
             print(f"Ошибка консоли: {e}")
 
-        stop_event.wait(timeout=2)
+        if stop_event.wait(timeout=2):
+            break
 
 def run_telegram_thread():
-    run_telegram_bot()
+    try:
+        run_telegram_bot()
+    except Exception as e:
+        logger.error(f"Telegram bot thread error: {e}")
 
 def run_watcher_thread(watcher: PrintWatcher):
-    watcher.run()
+    try:
+        watcher.run()
+    except Exception as e:
+        logger.error(f"Print watcher thread error: {e}")
 
 def run_spaghetti_thread():
-    # запускаем run_spaghetti_detector в отдельном потоке
-    spaghetti_detector.run_spaghetti_detector()
+    try:
+        # запускаем run_spaghetti_detector в отдельном потоке
+        spaghetti_detector.run_spaghetti_detector()
+    except Exception as e:
+        logger.error(f"Spaghetti detector thread error: {e}")
 
 def _graceful_shutdown(watcher_instance=None):
-    print("Shutting down...")
+    logger.info("Shutting down...")
     stop_event.set()
 
     # Попытка корректно остановить watcher, если есть метод stop()
@@ -72,39 +89,51 @@ def _graceful_shutdown(watcher_instance=None):
         if watcher_instance and hasattr(watcher_instance, "stop"):
             watcher_instance.stop()
     except Exception as e:
-        print("Error stopping watcher:", e)
+        logger.error(f"Error stopping watcher: {e}")
 
     # Попытка остановить детектор
     try:
-        sp = importlib.import_module("printer.spaghetti_detector")
-        det = getattr(sp, "_detector", None)
-        if det and hasattr(det, "stop"):
-            det.stop()
+        detector = spaghetti_detector.get_detector_instance()
+        if detector and hasattr(detector, "stop"):
+            detector.stop()
     except Exception as e:
-        print("Error stopping spaghetti detector:", e)
+        logger.error(f"Error stopping spaghetti detector: {e}")
+
+    logger.info("Shutdown complete")
 
 if __name__ == "__main__":
-    removed = cleanup_old_images(TEMP_DIR, max_age_hours=72)
-    print(f"Очистка старых снимков: удалено {removed} фото")
-    # Telegram bot
-    threading.Thread(target=run_telegram_thread, daemon=True, name="TelegramBot").start()
-
-    # Создаём watcher и запускаем его в потоке, чтобы иметь ссылку для .stop()
-    watcher = PrintWatcher()
-    threading.Thread(target=run_watcher_thread, args=(watcher,), daemon=True, name="PrintWatcher").start()
-
-    # Spaghetti detector — запускаем в отдельном потоке (safety: если функция блокирует)
-    threading.Thread(target=run_spaghetti_thread, daemon=True, name="SpaghettiDetector").start()
-
-    # Обработчик сигнала SIGINT для корректного завершения
-    def _on_sigint(signum, frame):
-        _graceful_shutdown(watcher_instance=watcher)
-
-    signal.signal(signal.SIGINT, _on_sigint)
-    signal.signal(signal.SIGTERM, _on_sigint)
-
-    # Запускаем монитор в основном потоке
     try:
+        removed = cleanup_old_images(TEMP_DIR, max_age_hours=72)
+        logger.info(f"Cleaned up old snapshots: removed {removed} photos")
+        print(f"Очистка старых снимков: удалено {removed} фото")
+        
+        # Telegram bot
+        telegram_thread = threading.Thread(target=run_telegram_thread, daemon=True, name="TelegramBot")
+        telegram_thread.start()
+
+        # Создаём watcher и запускаем его в потоке, чтобы иметь ссылку для .stop()
+        watcher = PrintWatcher()
+        watcher_thread = threading.Thread(target=run_watcher_thread, args=(watcher,), daemon=True, name="PrintWatcher")
+        watcher_thread.start()
+
+        # Spaghetti detector — запускаем в отдельном потоке (safety: если функция блокирует)
+        spaghetti_thread = threading.Thread(target=run_spaghetti_thread, daemon=True, name="SpaghettiDetector")
+        spaghetti_thread.start()
+
+        # Обработчик сигнала SIGINT для корректного завершения
+        def _on_sigint(signum, frame):
+            _graceful_shutdown(watcher_instance=watcher)
+
+        signal.signal(signal.SIGINT, _on_sigint)
+        signal.signal(signal.SIGTERM, _on_sigint)
+
+        # Запускаем монитор в основном потоке
         console_monitor()
+        
+    except KeyboardInterrupt:
+        logger.info("Received keyboard interrupt")
+    except Exception as e:
+        logger.error(f"Main application error: {e}")
+        print(f"Critical error: {e}", file=sys.stderr)
     finally:
         _graceful_shutdown(watcher_instance=watcher)

@@ -27,7 +27,7 @@ from printer.status import (
 )
 from printer.control import toggle_led
 from printer.api import send_gcode_script
-from printer.detector.training_data_manager import TrainingDataManager
+from printer.detector.core import TrainingDataManager
 
 # --- Основные функции ---
 def get_printer_status_text():
@@ -86,7 +86,6 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if text == "Статус принтера":
         status_text = get_printer_status_text()
         try:
-            from printer.detector.camera import fetch_snapshot
             frame_bgr = fetch_snapshot()
             success, encoded = cv2.imencode(".jpg", frame_bgr, [int(cv2.IMWRITE_JPEG_QUALITY), 90])
             if success:

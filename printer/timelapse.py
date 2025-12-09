@@ -4,7 +4,7 @@ import threading
 from typing import Optional
 from PIL import Image
 import cv2
-from .detector.camera import fetch_snapshot
+from utils.camera import fetch_snapshot
 from config.config import BOT_TOKEN, ALLOWED_CHAT_ID
 from telegram import Bot
 import asyncio
