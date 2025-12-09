@@ -132,12 +132,12 @@ class TimelapseRecorder:
                     # Resize if too large to reduce GIF size
                     if pil_img.width > 800 or pil_img.height > 600:
                         pil_img.thumbnail((800, 600), Image.Resampling.LANCZOS)
-                    pil_images.append(pil_img.copy())  # Use copy() to avoid issues with image closing
+                    pil_images.append(pil_img.copy())
                 except Exception as e:
-                    print(f"[Timelapse] Error loading image {img_path}: {e}")
+                    print(f"[Timelapse] Ошибка загрузки фото {img_path}: {e}")
             
             if not pil_images:
-                print("[Timelapse] No valid images to create GIF")
+                print("[Timelapse] Нет подходящих фото для создания gif")
                 return None
             
             # Create GIF
@@ -151,7 +151,7 @@ class TimelapseRecorder:
                     gif_path,
                     save_all=True,
                     append_images=pil_images[1:],
-                    duration=500,  # 500ms per frame
+                    duration=150,  # 150ms per frame
                     loop=0,  # Infinite loop
                     optimize=True
                 )
