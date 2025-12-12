@@ -76,7 +76,7 @@ class PrintWatcher:
                         gif_path = self.timelapse_recorder.stop_recording()
                         
                         msg = (
-                            f"Печать завершена: <b>{self.last_filename}</b>"
+                            f"✅Печать завершена: <b>{self.last_filename}</b>"
                             if self.last_filename else
                             "Печать завершена!"
                         )
@@ -97,7 +97,7 @@ class PrintWatcher:
                         gif_path = self.timelapse_recorder.stop_recording()
                         
                         msg = (
-                            f"Печать прервана: <b>{self.last_filename}</b>"
+                            f"❌Печать прервана: <b>{self.last_filename}</b>"
                             if self.last_filename else
                             "Печать прервана!"
                         )

@@ -4,9 +4,9 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="49fb84a1-7d96-4b42-8eae-47000acb548c" name="Changes" comment="stable version">
-      <change beforePath="$PROJECT_DIR$/DOCUMENTATION.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/utils/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/utils/__init__.py" afterDir="false" />
+    <list default="true" id="49fb84a1-7d96-4b42-8eae-47000acb548c" name="Changes" comment="working led controll">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/printer/watcher.py" beforeDir="false" afterPath="$PROJECT_DIR$/printer/watcher.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -23,7 +23,7 @@
   <component name="Git.Settings">
     <option name="RECENT_BRANCH_BY_REPOSITORY">
       <map>
-        <entry key="$PROJECT_DIR$" value="v0.2" />
+        <entry key="$PROJECT_DIR$" value="rebuild" />
       </map>
     </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
@@ -40,9 +40,6 @@
     &quot;accountId&quot;: &quot;33069912-bf57-4512-bce9-86394f34da22&quot;
   }
 }</component>
-  <component name="ProblemsViewState">
-    <option name="selectedTabId" value="CurrentFile" />
-  </component>
   <component name="ProjectColorInfo">{
   &quot;associatedIndex&quot;: 3
 }</component>
@@ -54,58 +51,21 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "Notification.DisplayName-DoNotAsk-Plugin Error": "Plugins failed to load",
-    "Notification.DoNotAsk-Plugin Error": "true",
-    "Python.bot.executor": "Run",
-    "Python.events.executor": "Run",
-    "Python.main.executor": "Run",
-    "Python.printer_control.executor": "Run",
-    "Python.printer_data_parser.executor": "Run",
-    "Python.spaghetti_detector.executor": "Run",
-    "Python.watcher.executor": "Run",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "full.screen.before.presentation.mode": "false",
-    "git-widget-placeholder": "#2 on rebuild",
-    "last_opened_file_path": "D:/python/3d_printer_parser",
-    "settings.editor.selected.configurable": "preferences.keymap"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;Python.main.executor&quot;: &quot;Run&quot;,
+    &quot;Python.printer_control.executor&quot;: &quot;Run&quot;,
+    &quot;Python.printer_data_parser.executor&quot;: &quot;Run&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;master&quot;,
+    &quot;last_opened_file_path&quot;: &quot;D:/python/3d_printer_parser&quot;
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
       <recent name="D:\python\3d_printer_parser" />
     </key>
-    <key name="MoveFile.RECENT_KEYS">
-      <recent name="D:\python\3d_printer_parser\spaghetti_alerts" />
-      <recent name="D:\python\3d_printer_parser\config" />
-      <recent name="D:\python\3d_printer_parser\printer" />
-    </key>
-  </component>
-  <component name="RunManager">
-    <configuration name="main" type="PythonConfigurationType" factoryName="Python" nameIsGenerated="true">
-      <module name="3d_printer_parser" />
-      <option name="ENV_FILES" value="" />
-      <option name="INTERPRETER_OPTIONS" value="" />
-      <option name="PARENT_ENVS" value="true" />
-      <envs>
-        <env name="PYTHONUNBUFFERED" value="1" />
-      </envs>
-      <option name="SDK_HOME" value="" />
-      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
-      <option name="IS_MODULE_SDK" value="true" />
-      <option name="ADD_CONTENT_ROOTS" value="true" />
-      <option name="ADD_SOURCE_ROOTS" value="true" />
-      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/main.py" />
-      <option name="PARAMETERS" value="" />
-      <option name="SHOW_COMMAND_LINE" value="false" />
-      <option name="EMULATE_TERMINAL" value="false" />
-      <option name="MODULE_MODE" value="false" />
-      <option name="REDIRECT_INPUT" value="false" />
-      <option name="INPUT_FILE" value="" />
-      <method v="2" />
-    </configuration>
   </component>
   <component name="SharedIndexes">
     <attachedChunks>
@@ -179,127 +139,7 @@
       <option name="project" value="LOCAL" />
       <updated>1759666046974</updated>
     </task>
-    <task id="LOCAL-00008" summary="stable version(all functions work)">
-      <option name="closed" value="true" />
-      <created>1760014419575</created>
-      <option name="number" value="00008" />
-      <option name="presentableId" value="LOCAL-00008" />
-      <option name="project" value="LOCAL" />
-      <updated>1760014419575</updated>
-    </task>
-    <task id="LOCAL-00009" summary="new arch">
-      <option name="closed" value="true" />
-      <created>1760018933192</created>
-      <option name="number" value="00009" />
-      <option name="presentableId" value="LOCAL-00009" />
-      <option name="project" value="LOCAL" />
-      <updated>1760018933192</updated>
-    </task>
-    <task id="LOCAL-00010" summary="test and fix watcher">
-      <option name="closed" value="true" />
-      <created>1760463969258</created>
-      <option name="number" value="00010" />
-      <option name="presentableId" value="LOCAL-00010" />
-      <option name="project" value="LOCAL" />
-      <updated>1760463969258</updated>
-    </task>
-    <task id="LOCAL-00011" summary="fix looped complete msg">
-      <option name="closed" value="true" />
-      <created>1760464303908</created>
-      <option name="number" value="00011" />
-      <option name="presentableId" value="LOCAL-00011" />
-      <option name="project" value="LOCAL" />
-      <updated>1760464303908</updated>
-    </task>
-    <task id="LOCAL-00012" summary="back up">
-      <option name="closed" value="true" />
-      <created>1761410312827</created>
-      <option name="number" value="00012" />
-      <option name="presentableId" value="LOCAL-00012" />
-      <option name="project" value="LOCAL" />
-      <updated>1761410312827</updated>
-    </task>
-    <task id="LOCAL-00013" summary="restruct spaghetti detector">
-      <option name="closed" value="true" />
-      <created>1761410808038</created>
-      <option name="number" value="00013" />
-      <option name="presentableId" value="LOCAL-00013" />
-      <option name="project" value="LOCAL" />
-      <updated>1761410808038</updated>
-    </task>
-    <task id="LOCAL-00014" summary="add photo for status">
-      <option name="closed" value="true" />
-      <created>1761411793296</created>
-      <option name="number" value="00014" />
-      <option name="presentableId" value="LOCAL-00014" />
-      <option name="project" value="LOCAL" />
-      <updated>1761411793296</updated>
-    </task>
-    <task id="LOCAL-00015" summary="old photo remover">
-      <option name="closed" value="true" />
-      <created>1761412809668</created>
-      <option name="number" value="00015" />
-      <option name="presentableId" value="LOCAL-00015" />
-      <option name="project" value="LOCAL" />
-      <updated>1761412809668</updated>
-    </task>
-    <task id="LOCAL-00016" summary="add auto stop function">
-      <option name="closed" value="true" />
-      <created>1761470567486</created>
-      <option name="number" value="00016" />
-      <option name="presentableId" value="LOCAL-00016" />
-      <option name="project" value="LOCAL" />
-      <updated>1761470567486</updated>
-    </task>
-    <task id="LOCAL-00017" summary="safety.py">
-      <option name="closed" value="true" />
-      <created>1761470582914</created>
-      <option name="number" value="00017" />
-      <option name="presentableId" value="LOCAL-00017" />
-      <option name="project" value="LOCAL" />
-      <updated>1761470582914</updated>
-    </task>
-    <task id="LOCAL-00018" summary="new folder config, upgrade auto-conf">
-      <option name="closed" value="true" />
-      <created>1761474054321</created>
-      <option name="number" value="00018" />
-      <option name="presentableId" value="LOCAL-00018" />
-      <option name="project" value="LOCAL" />
-      <updated>1761474054321</updated>
-    </task>
-    <task id="LOCAL-00019" summary="fix + handel user message improve">
-      <option name="closed" value="true" />
-      <created>1761477047381</created>
-      <option name="number" value="00019" />
-      <option name="presentableId" value="LOCAL-00019" />
-      <option name="project" value="LOCAL" />
-      <updated>1761477047381</updated>
-    </task>
-    <task id="LOCAL-00020" summary="add approve button in bot and more other">
-      <option name="closed" value="true" />
-      <created>1761505003059</created>
-      <option name="number" value="00020" />
-      <option name="presentableId" value="LOCAL-00020" />
-      <option name="project" value="LOCAL" />
-      <updated>1761505003059</updated>
-    </task>
-    <task id="LOCAL-00021" summary="stable version">
-      <option name="closed" value="true" />
-      <created>1761898927395</created>
-      <option name="number" value="00021" />
-      <option name="presentableId" value="LOCAL-00021" />
-      <option name="project" value="LOCAL" />
-      <updated>1761898927395</updated>
-    </task>
-    <task id="LOCAL-00022" summary="stable version">
-      <option name="closed" value="true" />
-      <created>1765209570190</created>
-      <option name="number" value="00022" />
-      <option name="presentableId" value="LOCAL-00022" />
-      <option name="project" value="LOCAL" />
-      <updated>1765209570190</updated>
-    </task>
-    <option name="localTasksCounter" value="23" />
+    <option name="localTasksCounter" value="8" />
     <servers />
   </component>
   <component name="UnknownFeatures">
@@ -324,22 +164,6 @@
     <MESSAGE value="add printer controll" />
     <MESSAGE value="need to test" />
     <MESSAGE value="working led controll" />
-    <MESSAGE value="stable version(all functions work)" />
-    <MESSAGE value="new arch" />
-    <MESSAGE value="test and fix watcher" />
-    <MESSAGE value="fix looped complete msg" />
-    <MESSAGE value="back up" />
-    <MESSAGE value="restruct spaghetti detector" />
-    <MESSAGE value="add photo for status" />
-    <MESSAGE value="old photo remover" />
-    <MESSAGE value="add auto stop function" />
-    <MESSAGE value="safety.py" />
-    <MESSAGE value="new folder config, upgrade auto-conf" />
-    <MESSAGE value="fix + handel user message improve" />
-    <MESSAGE value="add approve button in bot and more other" />
-    <MESSAGE value="stabel version" />
-    <MESSAGE value="stable version" />
-    <MESSAGE value="add timelaps" />
-    <option name="LAST_COMMIT_MESSAGE" value="add timelaps" />
+    <option name="LAST_COMMIT_MESSAGE" value="working led controll" />
   </component>
 </project>
