@@ -44,7 +44,7 @@ class SpaghettiDetectorService:
         self._thread = None
         # Загружаем адаптивный порог из runtime_config
         runtime_conf = load_runtime_config()
-        self.conf_thresh = runtime_conf.get("conf_thresh", 0.6)
+        self.conf_thresh = runtime_conf.get("conf_thresh", 0.7)
 
     def _process_frame(self, frame):
 

@@ -4,9 +4,13 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="49fb84a1-7d96-4b42-8eae-47000acb548c" name="Changes" comment="fix data collector">
+    <list default="true" id="49fb84a1-7d96-4b42-8eae-47000acb548c" name="Changes" comment="fix camera in bot.py">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/printer/detector/camera.py" beforeDir="false" afterPath="$PROJECT_DIR$/printer/detector/camera.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/config/runtime_config.json" beforeDir="false" afterPath="$PROJECT_DIR$/config/runtime_config.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/debug_regex.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/debug_regex2.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/debug_regex3.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/printer/detector/service.py" beforeDir="false" afterPath="$PROJECT_DIR$/printer/detector/service.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -319,7 +323,15 @@
       <option name="project" value="LOCAL" />
       <updated>1766320732899</updated>
     </task>
-    <option name="localTasksCounter" value="25" />
+    <task id="LOCAL-00025" summary="fix camera in bot.py">
+      <option name="closed" value="true" />
+      <created>1766321888395</created>
+      <option name="number" value="00025" />
+      <option name="presentableId" value="LOCAL-00025" />
+      <option name="project" value="LOCAL" />
+      <updated>1766321888395</updated>
+    </task>
+    <option name="localTasksCounter" value="26" />
     <servers />
   </component>
   <component name="UnknownFeatures">
@@ -373,6 +385,7 @@
     <MESSAGE value="change frame time" />
     <MESSAGE value="stable version" />
     <MESSAGE value="fix data collector" />
-    <option name="LAST_COMMIT_MESSAGE" value="fix data collector" />
+    <MESSAGE value="fix camera in bot.py" />
+    <option name="LAST_COMMIT_MESSAGE" value="fix camera in bot.py" />
   </component>
 </project>
