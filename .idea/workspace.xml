@@ -4,13 +4,9 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="49fb84a1-7d96-4b42-8eae-47000acb548c" name="Changes" comment="stable version">
+    <list default="true" id="49fb84a1-7d96-4b42-8eae-47000acb548c" name="Changes" comment="fix data collector">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/printer/dataset_collector.py" beforeDir="false" afterPath="$PROJECT_DIR$/printer/dataset_collector.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/printer/detector/service.py" beforeDir="false" afterPath="$PROJECT_DIR$/printer/detector/service.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/printer/spaghetti_detector.py" beforeDir="false" afterPath="$PROJECT_DIR$/printer/spaghetti_detector.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tg_bot/bot.py" beforeDir="false" afterPath="$PROJECT_DIR$/tg_bot/bot.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/utils/material_mapping.py" beforeDir="false" afterPath="$PROJECT_DIR$/utils/material_mapping.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/printer/detector/camera.py" beforeDir="false" afterPath="$PROJECT_DIR$/printer/detector/camera.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -315,7 +311,15 @@
       <option name="project" value="LOCAL" />
       <updated>1766305847209</updated>
     </task>
-    <option name="localTasksCounter" value="24" />
+    <task id="LOCAL-00024" summary="fix data collector">
+      <option name="closed" value="true" />
+      <created>1766320732899</created>
+      <option name="number" value="00024" />
+      <option name="presentableId" value="LOCAL-00024" />
+      <option name="project" value="LOCAL" />
+      <updated>1766320732899</updated>
+    </task>
+    <option name="localTasksCounter" value="25" />
     <servers />
   </component>
   <component name="UnknownFeatures">
@@ -368,6 +372,7 @@
     <MESSAGE value="stabel version" />
     <MESSAGE value="change frame time" />
     <MESSAGE value="stable version" />
-    <option name="LAST_COMMIT_MESSAGE" value="stable version" />
+    <MESSAGE value="fix data collector" />
+    <option name="LAST_COMMIT_MESSAGE" value="fix data collector" />
   </component>
 </project>

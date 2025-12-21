@@ -1,4 +1,7 @@
 from typing import Optional
+
+import numpy as np
+
 from utils.camera import fetch_snapshot as _central_fetch_snapshot
 
 def fetch_snapshot(timeout: float = 5.0) -> Optional[np.ndarray]:
