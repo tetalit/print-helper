@@ -6,11 +6,16 @@ MATERIAL_MAP = {
     "ABS": 2,
 }
 
+# допустимые разделители в имени файла
+_DELIM = r"[_\-.]"
+
 def extract_material_from_filename(filename: str) -> str | None:
-    for mat in MATERIAL_MAP:
-        # Pattern: match material surrounded by non-word characters or at string boundaries
-        pattern = rf"(?:^|[^a-zA-Z0-9])(?P<material>{mat})(?:$|[^a-zA-Z0-9])"
-        match = re.search(pattern, filename.upper())
-        if match:
-            return match.group('material')
+    filename = filename.upper()
+
+    for mat in MATERIAL_MAP.keys():
+        pattern = rf"(?:^|{_DELIM})({mat})(?:$|{_DELIM})"
+
+        if re.search(pattern, filename):
+            return mat
+
     return None

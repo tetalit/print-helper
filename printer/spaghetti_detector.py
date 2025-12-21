@@ -7,13 +7,6 @@ logger = get_logger('spaghetti_detector')
 _detector = None
 
 def run_spaghetti_detector(detector_service: SpaghettiDetectorService = None):
-    """
-    Run the spaghetti detector service.
-    
-    Args:
-        detector_service: Optional pre-configured detector service instance.
-                         If None, creates a new instance.
-    """
     global _detector
     if _detector is None:
         if detector_service is None:
@@ -26,6 +19,5 @@ def run_spaghetti_detector(detector_service: SpaghettiDetectorService = None):
         logger.warning("Spaghetti detector service already running")
 
 def get_detector_instance():
-    """Get the current detector instance for dependency injection."""
     global _detector
     return _detector

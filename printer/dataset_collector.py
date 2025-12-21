@@ -2,7 +2,6 @@ import csv
 import time
 from datetime import datetime
 
-from .api import get_printer_data
 from .status import get_print_stats, get_extruder, get_heater_bed
 from utils.material_mapping import extract_material_from_filename, MATERIAL_MAP
 from utils.rolling_stats import RollingStats
@@ -50,12 +49,18 @@ class DatasetCollector:
         extruder = get_extruder()
         bed = get_heater_bed()
 
-        if print_stats["state"] != "printing":
-            return  # не пишем мусор
+        # пишем данные ТОЛЬКО во время печати
+        if print_stats.get("state") != "printing":
+            return
 
         filename = print_stats.get("filename", "")
         material = extract_material_from_filename(filename)
-        material_id = MATERIAL_MAP.get(material, -1)
+
+        # не пишем строку, если материал не распознан
+        if material is None:
+            return
+
+        material_id = MATERIAL_MAP[material]
 
         nozzle_current = extruder["temperature"]
         nozzle_target = extruder["target"]
@@ -68,10 +73,13 @@ class DatasetCollector:
         nozzle_delta = abs(nozzle_current - nozzle_target)
         bed_delta = abs(bed_current - bed_target)
 
+        nozzle_std = self.nozzle_stats.std()
+        bed_std = self.bed_stats.std()
+
         label = auto_label(
             material,
             nozzle_delta,
-            self.nozzle_stats.std()
+            nozzle_std
         )
 
         row = [
@@ -84,12 +92,12 @@ class DatasetCollector:
             round(nozzle_current, 2),
             round(nozzle_target, 2),
             round(nozzle_delta, 2),
-            round(self.nozzle_stats.std(), 3),
+            round(nozzle_std, 3),
 
             round(bed_current, 2),
             round(bed_target, 2),
             round(bed_delta, 2),
-            round(self.bed_stats.std(), 3),
+            round(bed_std, 3),
 
             label,
         ]
