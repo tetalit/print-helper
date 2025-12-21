@@ -84,10 +84,27 @@ class SpaghettiDetectorService:
             print(f"[DetectorService] адаптивный порог обновлён и сохранён: {self.conf_thresh:.2f}")
 
     def run_loop(self):
+        from ..status import get_print_stats  # Import here to avoid circular imports
+        
         self.model.load()
         print("[DetectorService] started")
         while not self._stop.is_set():
             start = time.time()
+            
+            # Check printer status to determine if we should analyze frames
+            try:
+                ps = get_print_stats()
+                state = ps.get("state", "standby")
+                
+                # Only analyze frames when printer is actively printing
+                if state.lower() != "printing":
+                    time.sleep(1.0)  # Wait longer when not printing
+                    continue
+            except Exception as e:
+                print(f"[DetectorService] printer status check failed: {e}")
+                time.sleep(1.0)
+                continue
+            
             try:
                 frame = fetch_snapshot()
             except Exception as e:
