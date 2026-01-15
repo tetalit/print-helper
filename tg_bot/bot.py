@@ -17,6 +17,7 @@ from telegram.ext import (
     filters,
 )
 from config.config import BOT_TOKEN, ALLOWED_CHAT_ID
+from printer.detector.camera import fetch_snapshot
 from printer.status import (
     get_print_stats,
     get_display_status,
