@@ -30,6 +30,7 @@ from printer.control import toggle_led
 from printer.api import send_gcode_script
 from printer.detector.core import TrainingDataManager
 from utils.camera import fetch_snapshot
+import asyncio
 
 
 # --- Основные функции ---
@@ -219,12 +220,18 @@ async def handle_defect_feedback(update: Update, context: ContextTypes.DEFAULT_T
         await query.edit_message_caption(caption=f"Ложное срабатывание (уверенность {conf:.2f})" if conf is not None else "❌ Ложное срабатывание")
 
 
-# --- Запуск бота ---
 def run_telegram_bot():
-    application = Application.builder().token(BOT_TOKEN).build()
-    application.add_handler(CommandHandler("start", start))
-    application.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
-    application.add_handler(CallbackQueryHandler(handle_defect_feedback))
+    # Create a new event loop for this thread
+    loop = asyncio.new_event_loop()
+    asyncio.set_event_loop(loop)
 
-    print("Telegram-бот запущен (опрос сообщений...)")
-    application.run_polling()
+    try:
+        application = Application.builder().token(BOT_TOKEN).build()
+        application.add_handler(CommandHandler("start", start))
+        application.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
+        application.add_handler(CallbackQueryHandler(handle_defect_feedback))
+
+        print("Telegram-бот запущен (опрос сообщений...)")
+        application.run_polling()
+    finally:
+        loop.close()
