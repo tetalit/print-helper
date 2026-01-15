@@ -13,7 +13,6 @@ from printer import spaghetti_detector
 from printer.cleanup import cleanup_old_images
 from printer.detector.service import TEMP_DIR
 from utils.logger import setup_logging, get_logger
-from printer.dataset_collector import DatasetCollector
 import sys
 
 # Set up logging
@@ -81,12 +80,6 @@ def run_spaghetti_thread():
     except Exception as e:
         logger.error(f"Spaghetti detector thread error: {e}")
 
-def run_dataset_collector_thread(collector: DatasetCollector):
-    try:
-        collector.run()
-    except Exception as e:
-        logger.error(f"Dataset collector thread error: {e}")
-
 def _graceful_shutdown(watcher_instance=None):
     logger.info("Shutting down...")
     stop_event.set()
@@ -126,11 +119,6 @@ if __name__ == "__main__":
         # Spaghetti detector — запускаем в отдельном потоке (safety: если функция блокирует)
         spaghetti_thread = threading.Thread(target=run_spaghetti_thread, daemon=True, name="SpaghettiDetector")
         spaghetti_thread.start()
-
-        # Dataset collector — запускаем в отдельном потоке
-        dataset_collector = DatasetCollector(csv_path="print_dataset.csv", interval=2.0)
-        dataset_thread = threading.Thread(target=run_dataset_collector_thread, args=(dataset_collector,), daemon=True, name="DatasetCollector")
-        dataset_thread.start()
 
         # Обработчик сигнала SIGINT для корректного завершения
         def _on_sigint(signum, frame):

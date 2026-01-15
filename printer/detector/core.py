@@ -103,7 +103,7 @@ class SpaghettiModel:
                 logger.error(f"Failed to load model: {e}")
                 raise
     
-    def predict(self, image: np.ndarray, imgsz: int = 640, conf: float = CONF_THRESH):
+    def predict(self, image: np.ndarray, imgsz: int = 640, conf: float = CONF_THRESH, device="cpu"):
         """Run prediction on an image."""
         if not self.loaded:
             self.load()

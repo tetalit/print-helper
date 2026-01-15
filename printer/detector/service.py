@@ -51,7 +51,7 @@ class SpaghettiDetectorService:
         h0, w0 = frame.shape[:2]
         resized = cv2.resize(frame, (640, 640))
         rgb = cv2.cvtColor(resized, cv2.COLOR_BGR2RGB)
-        raw_preds = self.model.predict(rgb, imgsz=640, conf=self.conf_thresh)
+        raw_preds = self.model.predict(rgb, imgsz=640, conf=self.conf_thresh, device="cpu")
 
         detections = []
         for p in raw_preds:
