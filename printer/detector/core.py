@@ -12,6 +12,7 @@ from collections import deque, defaultdict
 from datetime import datetime, timedelta
 from pathlib import Path
 from threading import Lock
+import shutil
 import requests
 from telegram import Bot
 from config.config import (
@@ -294,8 +295,31 @@ class TrainingDataManager:
     def add_entry(self, photo_path: str, confidence: float, confirmed: bool):
         """Add a new entry to training data."""
         with self.lock:
+            # Move the file to the appropriate directory based on feedback
+            base_filename = os.path.basename(photo_path)
+            if confirmed:
+                target_dir = os.path.join(os.getcwd(), "training_data", "confirmed")
+            else:
+                target_dir = os.path.join(os.getcwd(), "training_data", "false_positives")
+
+            os.makedirs(target_dir, exist_ok=True)
+
+            # Create new filename with confidence value
+            name, ext = os.path.splitext(base_filename)
+            new_filename = f"{name}_conf_{confidence:.2f}{ext}" if confidence is not None else base_filename
+            target_path = os.path.join(target_dir, new_filename)
+
+            # Move the file to the new location
+            try:
+                shutil.move(photo_path, target_path)
+                # Update the photo_path to the new location
+                actual_photo_path = target_path
+            except Exception as e:
+                logger.error(f"Failed to move file {photo_path} to {target_path}: {e}")
+                actual_photo_path = photo_path  # fallback to original path if move fails
+
             entry = {
-                "photo_path": photo_path,
+                "photo_path": actual_photo_path,
                 "confidence": confidence,
                 "confirmed": confirmed,
                 "timestamp": datetime.now().isoformat()
@@ -324,9 +348,24 @@ class TrainingDataManager:
     def list_pending_alerts(self, limit: int = 10) -> List[str]:
         """List unprocessed alert photos."""
         pending = []
+        alerts_dir = os.path.join(os.getcwd(), "spaghetti_alerts")
+
+        if os.path.exists(alerts_dir):
+            # Get all jpg files from the alerts directory
+            for filename in os.listdir(alerts_dir):
+                if filename.lower().endswith(('.jpg', '.jpeg', '.png')) and len(pending) < limit:
+                    filepath = os.path.join(alerts_dir, filename)
+                    if os.path.exists(filepath):
+                        pending.append(filepath)
+
+        # Also check entries that might still reference pending files
         for entry in reversed(self.data["entries"]):
             if len(pending) >= limit:
                 break
-            if os.path.exists(entry["photo_path"]):
-                pending.append(entry["photo_path"])
+            # Only include entries that haven't been moved yet (not in confirmed/false_positives)
+            photo_path = entry["photo_path"]
+            if os.path.exists(photo_path) and os.path.dirname(photo_path) == alerts_dir:
+                if photo_path not in pending:
+                    pending.append(photo_path)
+
         return pending

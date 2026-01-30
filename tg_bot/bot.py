@@ -1,6 +1,7 @@
 import io
 import os
 import cv2
+import re
 from telegram import (
     Update,
     KeyboardButton,
@@ -170,17 +171,39 @@ async def show_defect_review_menu(update: Update, context: ContextTypes.DEFAULT_
     for path in files:
         # пытаемся вытащить уверенность из имени файла или метаданных (если есть)
         conf = 0.0
-        basename = os.path.basename(path)
-        # пытаемся найти число в конце имени _0.84.jpg
-        try:
-            name_no_ext = os.path.splitext(basename)[0]
-            parts = name_no_ext.split("_0.")
-            last = parts[-1]
-            conf = float(last)
-        except Exception:
-            conf = 0.0
-
         filename = os.path.basename(path)
+        # Look for various confidence patterns in the filename
+        # Pattern 1: _conf_0.84 or conf_0.84
+        conf_match = re.search(r'(?:_|^)conf_(\d+(?:\.\d+)?)', filename)
+        if conf_match:
+            try:
+                conf = float(conf_match.group(1))
+            except ValueError:
+                conf = 0.0
+        else:
+            # Pattern 2: _0.84 (from spaghetti_alert_1234567890_0.84.jpg format)
+            # Split by underscore and look for decimal numbers at the end
+            parts = filename.replace('.jpg', '').replace('.jpeg', '').replace('.png', '').split('_')
+            # Check the last few parts for confidence-like values
+            for i in range(len(parts)-1, max(-1, len(parts)-3), -1):  # Check last 2-3 parts
+                part = parts[i]
+                if '.' in part and part.count('.') == 1:
+                    try:
+                        possible_conf = float(part)
+                        # Check if it looks like a confidence value (between 0 and 1)
+                        if 0 <= possible_conf <= 1:
+                            conf = possible_conf
+                            break
+                    except ValueError:
+                        continue
+
+        # If no confidence was extracted from filename, try to get it from the training data
+        if conf == 0.0:
+            for entry in manager.data.get("entries", []):
+                if entry["photo_path"] == path:
+                    conf = entry.get("confidence", 0.0)
+                    break
+
         kb = InlineKeyboardMarkup([
             [
                 InlineKeyboardButton("Подтвердить дефект", callback_data=f"defect_true|{filename}|{conf:.2f}"),
@@ -208,7 +231,23 @@ async def handle_defect_feedback(update: Update, context: ContextTypes.DEFAULT_T
     except Exception:
         conf = None
 
-    photo_path = os.path.join(os.getcwd(), "spaghetti_alerts", filename)
+    # First, check if the file exists in the alerts directory
+    original_path = os.path.join(os.getcwd(), "spaghetti_alerts", filename)
+    # If not in alerts dir, it might already be moved to training data directories
+    if not os.path.exists(original_path):
+        # Look in confirmed_defects and false_positives directories
+        confirmed_path = os.path.join(os.getcwd(), "training_data", "confirmed_defects", filename)
+        false_positive_path = os.path.join(os.getcwd(), "training_data", "false_positives", filename)
+        if os.path.exists(confirmed_path):
+            photo_path = confirmed_path
+        elif os.path.exists(false_positive_path):
+            photo_path = false_positive_path
+        else:
+            # File might not exist anymore, but we can still record the feedback
+            # We'll use the original path as a reference, even if file doesn't exist
+            photo_path = original_path
+    else:
+            photo_path = original_path
     manager = TrainingDataManager()
 
     if action == "defect_true":
