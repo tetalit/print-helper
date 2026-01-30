@@ -17,7 +17,7 @@ def send_gcode_script(script: str):
     url = f"http://{PRINTER_IP}/printer/gcode/script"
     payload = {"script": script}
     try:
-        r = requests.post(url, json=payload, timeout=5)
+        r = requests.post(url, json=payload, timeout=60)
         if r.status_code != 200:
             raise RuntimeError(f"Ошибка {r.status_code}: {r.text}")
     except Exception as e:

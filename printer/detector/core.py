@@ -67,7 +67,7 @@ class Aggregator:
             avg_conf = sum(all_confs) / len(all_confs)
             
             # Use different thresholds based on auto-stop setting
-            threshold = 0.5 if AUTO_STOP_ENABLED else 0.7  # More conservative if auto-stop is disabled
+            threshold = 0.6 if AUTO_STOP_ENABLED else 0.7  # More conservative if auto-stop is disabled
             return avg_conf > threshold  # Adjust threshold as needed
     
     def get_confirmed(self) -> List[Dict]:

@@ -20,8 +20,8 @@ import cv2
 TEMP_DIR = os.path.join(os.getcwd(), "spaghetti_alerts")
 os.makedirs(TEMP_DIR, exist_ok=True)
 
-CONFIG_DIR = pathlib.Path(__file__).resolve().parent.parent / "config"
-RUNTIME_CONFIG_PATH = CONFIG_DIR / "runtime_config.json"
+PROJECT_ROOT = pathlib.Path(__file__).resolve().parents[2]
+RUNTIME_CONFIG_PATH = PROJECT_ROOT / "config" / "runtime_config.json"
 
 def load_runtime_config():
     if RUNTIME_CONFIG_PATH.exists():
@@ -44,7 +44,7 @@ class SpaghettiDetectorService:
         self._thread = None
         # Загружаем адаптивный порог из runtime_config
         runtime_conf = load_runtime_config()
-        self.conf_thresh = runtime_conf.get("conf_thresh", 0.7)
+        self.conf_thresh = runtime_conf.get("conf_thresh", 0.6)
 
     def _process_frame(self, frame):
 

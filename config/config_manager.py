@@ -27,7 +27,7 @@ class Config:
     auto_stop_enabled: bool = True
     conf_thresh: float = 0.6
     iou_thresh: float = 0.5
-    consensus_k: int = 3
+    consensus_k: int = 5
     window_s: float = 6.0
     sample_interval: float = 2.0
     cooldown_after_alert: float = 10.0
