@@ -4,12 +4,9 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="49fb84a1-7d96-4b42-8eae-47000acb548c" name="Changes" comment="">
+    <list default="true" id="49fb84a1-7d96-4b42-8eae-47000acb548c" name="Changes" comment="fix photo name generation and path moving">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/config/config_manager.py" beforeDir="false" afterPath="$PROJECT_DIR$/config/config_manager.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/printer/api.py" beforeDir="false" afterPath="$PROJECT_DIR$/printer/api.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/printer/detector/core.py" beforeDir="false" afterPath="$PROJECT_DIR$/printer/detector/core.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/printer/detector/service.py" beforeDir="false" afterPath="$PROJECT_DIR$/printer/detector/service.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -87,6 +84,7 @@
     </key>
     <key name="MoveFile.RECENT_KEYS">
       <recent name="D:\python\3d_printer_parser\spaghetti_alerts" />
+      <recent name="D:\python\3d_printer_parser\training_data\confirmed_defects" />
       <recent name="D:\python\3d_printer_parser\config" />
       <recent name="D:\python\3d_printer_parser\printer" />
     </key>
@@ -331,7 +329,23 @@
       <option name="project" value="LOCAL" />
       <updated>1766321888395</updated>
     </task>
-    <option name="localTasksCounter" value="26" />
+    <task id="LOCAL-00026" summary="api timeout fix&#10;runtime_config path fix">
+      <option name="closed" value="true" />
+      <created>1769764060135</created>
+      <option name="number" value="00026" />
+      <option name="presentableId" value="LOCAL-00026" />
+      <option name="project" value="LOCAL" />
+      <updated>1769764060135</updated>
+    </task>
+    <task id="LOCAL-00027" summary="fix photo name generation and path moving">
+      <option name="closed" value="true" />
+      <created>1769779925446</created>
+      <option name="number" value="00027" />
+      <option name="presentableId" value="LOCAL-00027" />
+      <option name="project" value="LOCAL" />
+      <updated>1769779925446</updated>
+    </task>
+    <option name="localTasksCounter" value="28" />
     <servers />
   </component>
   <component name="UnknownFeatures">
@@ -361,8 +375,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="git init" />
-    <MESSAGE value="add printer_data_parser" />
     <MESSAGE value="improve security&#10;optimize url's" />
     <MESSAGE value="add tg bot with chat id check" />
     <MESSAGE value="add printer controll" />
@@ -386,6 +398,8 @@
     <MESSAGE value="stable version" />
     <MESSAGE value="fix data collector" />
     <MESSAGE value="fix camera in bot.py" />
-    <option name="LAST_COMMIT_MESSAGE" value="fix camera in bot.py" />
+    <MESSAGE value="api timeout fix&#10;runtime_config path fix" />
+    <MESSAGE value="fix photo name generation and path moving" />
+    <option name="LAST_COMMIT_MESSAGE" value="fix photo name generation and path moving" />
   </component>
 </project>

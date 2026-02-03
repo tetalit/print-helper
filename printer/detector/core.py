@@ -298,7 +298,7 @@ class TrainingDataManager:
             # Move the file to the appropriate directory based on feedback
             base_filename = os.path.basename(photo_path)
             if confirmed:
-                target_dir = os.path.join(os.getcwd(), "training_data", "confirmed")
+                target_dir = os.path.join(os.getcwd(), "training_data", "confirmed_defects")
             else:
                 target_dir = os.path.join(os.getcwd(), "training_data", "false_positives")
 
