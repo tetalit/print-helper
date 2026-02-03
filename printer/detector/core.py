@@ -94,8 +94,11 @@ class SpaghettiModel:
         with self.lock:
             if self.loaded:
                 return
-            
+
             try:
+                if not Path(self.model_path).exists():
+                    raise FileNotFoundError(f"Model file not found: {self.model_path}")
+
                 from ultralytics import YOLO
                 self.model = YOLO(self.model_path)
                 self.loaded = True

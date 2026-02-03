@@ -102,6 +102,7 @@ def _graceful_shutdown(watcher_instance=None):
     logger.info("Shutdown complete")
 
 if __name__ == "__main__":
+    watcher = None
     try:
         removed = cleanup_old_images(TEMP_DIR, max_age_hours=72)
         logger.info(f"Cleaned up old snapshots: removed {removed} photos")

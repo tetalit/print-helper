@@ -84,7 +84,20 @@ class SpaghettiDetectorService:
             print(f"[DetectorService] адаптивный порог обновлён и сохранён: {self.conf_thresh:.2f}")
 
     def run_loop(self):
-        self.model.load()
+        try:
+            self.model.load()
+        except Exception as e:
+            warn_text = "Ошибка загрузки нейросетевой модели"
+            detail = f"{e}"
+            print(f"[DetectorService] {warn_text}: {detail}")
+            # Try to notify via Telegram; ignore failures to avoid crash loop
+            try:
+                import asyncio
+                asyncio.run(self.notifier.send_message(f"{warn_text}\n{detail}"))
+            except Exception as te:
+                print(f"[DetectorService] failed to send warning to Telegram: {te}")
+            return
+
         print("[DetectorService] started")
         while not self._stop.is_set():
             start = time.time()

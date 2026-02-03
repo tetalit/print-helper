@@ -30,7 +30,6 @@ from printer.status import (
 from printer.control import toggle_led
 from printer.api import send_gcode_script
 from printer.detector.core import TrainingDataManager
-from utils.camera import fetch_snapshot
 import asyncio
 
 
