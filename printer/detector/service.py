@@ -2,11 +2,11 @@ import time
 from threading import Thread, Event
 from config.config import SAMPLE_INTERVAL, CONSENSUS_K, WINDOW_S, IOU_THRESH, BOT_TOKEN, ALLOWED_CHAT_ID, COOLDOWN_AFTER_ALERT, MODEL_PATH, AUTO_STOP_ENABLED
 from .core import (
-    SpaghettiModel, 
-    draw_boxes_and_save, 
-    Aggregator, 
-    Notifier, 
-    emergency_stop, 
+    SpaghettiModel,
+    draw_boxes_and_save,
+    Aggregator,
+    Notifier,
+    emergency_stop,
     TrainingDataManager
 )
 from utils.camera import fetch_snapshot
@@ -15,23 +15,26 @@ from datetime import datetime
 import pathlib
 import json
 import cv2
+import asyncio
+from utils.paths import spaghetti_alerts_dir, runtime_config_path
 
 # Папка для временных снимков дефектов
-TEMP_DIR = os.path.join(os.getcwd(), "spaghetti_alerts")
+TEMP_DIR = str(spaghetti_alerts_dir())
 os.makedirs(TEMP_DIR, exist_ok=True)
 
 PROJECT_ROOT = pathlib.Path(__file__).resolve().parents[2]
-RUNTIME_CONFIG_PATH = PROJECT_ROOT / "config" / "runtime_config.json"
+RUNTIME_CONFIG_PATH = runtime_config_path()
 
 def load_runtime_config():
     if RUNTIME_CONFIG_PATH.exists():
-        with open(RUNTIME_CONFIG_PATH, "r") as f:
+        with open(RUNTIME_CONFIG_PATH, "r", encoding="utf-8") as f:
             return json.load(f)
     return {"conf_thresh": 0.6}
 
 def save_runtime_config(data: dict):
-    with open(RUNTIME_CONFIG_PATH, "w") as f:
-        json.dump(data, f, indent=2)
+    RUNTIME_CONFIG_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with open(RUNTIME_CONFIG_PATH, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
 
 class SpaghettiDetectorService:
     def __init__(self):
@@ -45,6 +48,27 @@ class SpaghettiDetectorService:
         # Загружаем адаптивный порог из runtime_config
         runtime_conf = load_runtime_config()
         self.conf_thresh = runtime_conf.get("conf_thresh", 0.6)
+        # Event loop для асинхронных операций
+        self._loop = None
+        self._loop_thread = None
+
+    def _init_async_loop(self):
+        """Initialize async event loop in a separate thread."""
+        def run_loop():
+            self._loop = asyncio.new_event_loop()
+            asyncio.set_event_loop(self._loop)
+            self._loop.run_forever()
+
+        self._loop_thread = Thread(target=run_loop, daemon=True, name="DetectorAsyncLoop")
+        self._loop_thread.start()
+
+    def _run_async_coroutine(self, coro):
+        """Run an async coroutine in the detector's event loop."""
+        if self._loop is None:
+            self._init_async_loop()
+            # Wait a moment for loop to initialize
+            time.sleep(0.1)
+        return asyncio.run_coroutine_threadsafe(coro, self._loop)
 
     def _process_frame(self, frame):
 
@@ -92,8 +116,7 @@ class SpaghettiDetectorService:
             print(f"[DetectorService] {warn_text}: {detail}")
             # Try to notify via Telegram; ignore failures to avoid crash loop
             try:
-                import asyncio
-                asyncio.run(self.notifier.send_message(f"{warn_text}\n{detail}"))
+                self._run_async_coroutine(self.notifier.send_message(f"{warn_text}\n{detail}"))
             except Exception as te:
                 print(f"[DetectorService] failed to send warning to Telegram: {te}")
             return
@@ -138,16 +161,12 @@ class SpaghettiDetectorService:
                     else:
                         caption += "\nПорог не превышен, печать продолжается."
 
-                    # отправка уведомления
-                    import asyncio
+                    # отправка уведомления через наш event loop
                     try:
-                        loop = asyncio.get_running_loop()
-                        # If we're in an event loop, run in executor
-                        loop.run_in_executor(None, lambda: asyncio.run(self._send_photo_async(out_path, caption=caption)))
-                    except RuntimeError:
-                        # No event loop running, safe to call directly
-                        asyncio.run(self._send_photo_async(out_path, caption=caption))
-                    
+                        self._run_async_coroutine(self._send_photo_async(out_path, caption=caption))
+                    except Exception as e:
+                        logger.error(f"Failed to send notification: {e}")
+
                     self.last_alert_time = datetime.utcnow()
                     self.aggregator.history.clear()
 
@@ -174,3 +193,8 @@ class SpaghettiDetectorService:
         self._stop.set()
         if self._thread:
             self._thread.join(timeout=2.0)
+        # Stop async loop if running
+        if self._loop is not None and self._loop.is_running():
+            self._loop.call_soon_threadsafe(self._loop.stop)
+        if self._loop_thread and self._loop_thread.is_alive():
+            self._loop_thread.join(timeout=1.0)

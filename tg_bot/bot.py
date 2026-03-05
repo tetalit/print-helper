@@ -2,6 +2,7 @@ import io
 import os
 import cv2
 import re
+from pathlib import Path
 from telegram import (
     Update,
     KeyboardButton,
@@ -30,6 +31,8 @@ from printer.status import (
 from printer.control import toggle_led
 from printer.api import send_gcode_script
 from printer.detector.core import TrainingDataManager
+from utils.paths import spaghetti_alerts_dir, confirmed_defects_dir, false_positives_dir
+from utils.health_check import get_health_report
 import asyncio
 
 
@@ -77,6 +80,24 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     ]
     reply_markup = ReplyKeyboardMarkup(keyboard, resize_keyboard=True)
     await update.message.reply_text("Бот запущен", reply_markup=reply_markup)
+
+
+async def health_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Handle /health command - show system health status."""
+    report = get_health_report()
+    
+    status_text = "<b>Состояние системы:</b>\n\n"
+    
+    for service_name, service_status in report["services"].items():
+        icon = "✅" if service_status["healthy"] else "❌"
+        status_text += f"{icon} <b>{service_name.title()}:</b> {service_status['message']}\n"
+        if service_status.get("latency_ms"):
+            status_text += f"   ⏱ {service_status['latency_ms']:.0f} ms\n"
+    
+    if not report["overall_healthy"]:
+        status_text += "\n⚠️ Некоторые сервисы работают с ошибками!"
+    
+    await update.message.reply_text(status_text, parse_mode="HTML")
 
 
 async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -231,12 +252,12 @@ async def handle_defect_feedback(update: Update, context: ContextTypes.DEFAULT_T
         conf = None
 
     # First, check if the file exists in the alerts directory
-    original_path = os.path.join(os.getcwd(), "spaghetti_alerts", filename)
+    original_path = str(spaghetti_alerts_dir() / filename)
     # If not in alerts dir, it might already be moved to training data directories
     if not os.path.exists(original_path):
         # Look in confirmed_defects and false_positives directories
-        confirmed_path = os.path.join(os.getcwd(), "training_data", "confirmed_defects", filename)
-        false_positive_path = os.path.join(os.getcwd(), "training_data", "false_positives", filename)
+        confirmed_path = str(confirmed_defects_dir() / filename)
+        false_positive_path = str(false_positives_dir() / filename)
         if os.path.exists(confirmed_path):
             photo_path = confirmed_path
         elif os.path.exists(false_positive_path):
@@ -266,6 +287,7 @@ def run_telegram_bot():
     try:
         application = Application.builder().token(BOT_TOKEN).build()
         application.add_handler(CommandHandler("start", start))
+        application.add_handler(CommandHandler("health", health_command))
         application.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
         application.add_handler(CallbackQueryHandler(handle_defect_feedback))
 

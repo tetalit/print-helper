@@ -1,8 +1,8 @@
 import time
 import threading
 import signal
-import importlib
 from utils import clear_console
+from utils.paths import get_path_manager, spaghetti_alerts_dir, log_file_path
 from tg_bot.bot import run_telegram_bot
 from printer.status import (
     get_print_stats, get_display_status, get_idle_timeout,
@@ -15,8 +15,12 @@ from printer.detector.service import TEMP_DIR
 from utils.logger import setup_logging, get_logger
 import sys
 
-# Set up logging
-logger = setup_logging()
+# Initialize paths
+path_manager = get_path_manager()
+path_manager.ensure_directories()
+
+# Set up logging with file rotation
+logger = setup_logging(log_file=str(log_file_path()))
 logger = get_logger('main')
 
 stop_event = threading.Event()

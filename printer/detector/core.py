@@ -20,18 +20,23 @@ from config.config import (
     BOT_TOKEN, ALLOWED_CHAT_ID, AUTO_STOP_ENABLED, MODEL_PATH, PRINTER_IP
 )
 from utils.logger import get_logger
+from utils.paths import (
+    spaghetti_alerts_dir, training_data_json_path,
+    confirmed_defects_dir, false_positives_dir
+)
 
 logger = get_logger('detector.core')
 
 
 class Aggregator:
     """Aggregates detection results over time to find consensus."""
-    
+
     def __init__(self, window_s: float = WINDOW_S, consensus_k: int = CONSENSUS_K, iou_thresh: float = IOU_THRESH):
         self.window_s = window_s
         self.consensus_k = consensus_k
         self.iou_thresh = iou_thresh
-        self.history = deque()  # List of (timestamp, detections_list)
+        self.max_history_size = max(100, int(window_s / 0.1) * 2)  # At least 100, or 2x expected frames
+        self.history = deque(maxlen=self.max_history_size)  # List of (timestamp, detections_list)
         self.lock = Lock()
     
     def add_frame(self, timestamp: float, detections: List[Dict], frame: np.ndarray = None):
@@ -267,12 +272,12 @@ def emergency_stop(current_confidence: float, risk_threshold: float = None) -> b
 
 class TrainingDataManager:
     """Manages training data for adaptive threshold adjustment."""
-    
+
     def __init__(self, data_file: str = None):
-        self.data_file = data_file or os.path.join(os.getcwd(), "training_data.json")
+        self.data_file = data_file or str(training_data_json_path())
         self.data = self._load_data()
         self.lock = Lock()
-    
+
     def _load_data(self) -> Dict[str, Any]:
         """Load training data from file."""
         if os.path.exists(self.data_file):
@@ -281,30 +286,34 @@ class TrainingDataManager:
                     return json.load(f)
             except Exception as e:
                 logger.error(f"Failed to load training data: {e}")
-        
+
         return {
             "entries": [],
             "stats": {"confirmed": 0, "false_positives": 0, "total": 0}
         }
-    
+
     def _save_data(self):
         """Save training data to file."""
         try:
+            # Ensure directory exists
+            Path(self.data_file).parent.mkdir(parents=True, exist_ok=True)
             with open(self.data_file, 'w', encoding='utf-8') as f:
                 json.dump(self.data, f, indent=2, ensure_ascii=False)
+            logger.debug(f"Training data saved to {self.data_file}")
         except Exception as e:
             logger.error(f"Failed to save training data: {e}")
-    
+
     def add_entry(self, photo_path: str, confidence: float, confirmed: bool):
         """Add a new entry to training data."""
         with self.lock:
             # Move the file to the appropriate directory based on feedback
             base_filename = os.path.basename(photo_path)
             if confirmed:
-                target_dir = os.path.join(os.getcwd(), "training_data", "confirmed_defects")
+                target_dir = str(confirmed_defects_dir())
             else:
-                target_dir = os.path.join(os.getcwd(), "training_data", "false_positives")
+                target_dir = str(false_positives_dir())
 
+            # Ensure target directory exists
             os.makedirs(target_dir, exist_ok=True)
 
             # Create new filename with confidence value
@@ -314,9 +323,13 @@ class TrainingDataManager:
 
             # Move the file to the new location
             try:
-                shutil.move(photo_path, target_path)
-                # Update the photo_path to the new location
-                actual_photo_path = target_path
+                if os.path.exists(photo_path):
+                    shutil.move(photo_path, target_path)
+                    # Update the photo_path to the new location
+                    actual_photo_path = target_path
+                else:
+                    logger.warning(f"Photo file not found: {photo_path}")
+                    actual_photo_path = photo_path  # fallback to original path if file doesn't exist
             except Exception as e:
                 logger.error(f"Failed to move file {photo_path} to {target_path}: {e}")
                 actual_photo_path = photo_path  # fallback to original path if move fails
@@ -327,48 +340,40 @@ class TrainingDataManager:
                 "confirmed": confirmed,
                 "timestamp": datetime.now().isoformat()
             }
-            
+
             self.data["entries"].append(entry)
-            
+
             # Update stats
             if confirmed:
                 self.data["stats"]["confirmed"] += 1
             else:
                 self.data["stats"]["false_positives"] += 1
             self.data["stats"]["total"] += 1
-            
+
             self._save_data()
-    
+
     def get_stats(self) -> Tuple[int, int, int]:
         """Get training statistics (confirmed, false_positives, total)."""
-        stats = self.data.get("stats", {})
-        return (
-            stats.get("confirmed", 0),
-            stats.get("false_positives", 0),
-            stats.get("total", 0)
-        )
-    
+        with self.lock:
+            stats = self.data.get("stats", {})
+            return (
+                stats.get("confirmed", 0),
+                stats.get("false_positives", 0),
+                stats.get("total", 0)
+            )
+
     def list_pending_alerts(self, limit: int = 10) -> List[str]:
         """List unprocessed alert photos."""
-        pending = []
-        alerts_dir = os.path.join(os.getcwd(), "spaghetti_alerts")
+        with self.lock:
+            pending = []
+            alerts_dir = str(spaghetti_alerts_dir())
 
-        if os.path.exists(alerts_dir):
-            # Get all jpg files from the alerts directory
-            for filename in os.listdir(alerts_dir):
-                if filename.lower().endswith(('.jpg', '.jpeg', '.png')) and len(pending) < limit:
-                    filepath = os.path.join(alerts_dir, filename)
-                    if os.path.exists(filepath):
-                        pending.append(filepath)
+            if os.path.exists(alerts_dir):
+                # Get all jpg files from the alerts directory
+                for filename in sorted(os.listdir(alerts_dir)):
+                    if filename.lower().endswith(('.jpg', '.jpeg', '.png')) and len(pending) < limit:
+                        filepath = os.path.join(alerts_dir, filename)
+                        if os.path.exists(filepath):
+                            pending.append(filepath)
 
-        # Also check entries that might still reference pending files
-        for entry in reversed(self.data["entries"]):
-            if len(pending) >= limit:
-                break
-            # Only include entries that haven't been moved yet (not in confirmed/false_positives)
-            photo_path = entry["photo_path"]
-            if os.path.exists(photo_path) and os.path.dirname(photo_path) == alerts_dir:
-                if photo_path not in pending:
-                    pending.append(photo_path)
-
-        return pending
+            return pending
